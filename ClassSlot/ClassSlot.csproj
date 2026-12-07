@@ -67,16 +67,140 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Admin_DuyetYeuCau.aspx" />
+    <Content Include="Admin_NguoiDung.aspx" />
+    <Content Include="Admin_ThongKe.aspx" />
+    <Content Include="Content\site.css" />
+    <Content Include="Controls\ucBangThongKe.ascx" />
+    <Content Include="Controls\ucThongBao.ascx" />
+    <Content Include="Dashboard.aspx" />
+    <Content Include="Default.aspx" />
     <Content Include="Global.asax" />
+    <Content Include="GV_LopMonHoc.aspx" />
+    <Content Include="GV_QuanLyDayBu.aspx" />
+    <Content Include="GV_TaoYeuCau.aspx" />
+    <Content Include="Login.aspx" />
+    <Content Include="SV_BinhChon.aspx" />
+    <Content Include="SV_LopCuaToi.aspx" />
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Admin_DuyetYeuCau.aspx.cs">
+      <DependentUpon>Admin_DuyetYeuCau.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin_DuyetYeuCau.aspx.designer.cs">
+      <DependentUpon>Admin_DuyetYeuCau.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin_NguoiDung.aspx.cs">
+      <DependentUpon>Admin_NguoiDung.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin_NguoiDung.aspx.designer.cs">
+      <DependentUpon>Admin_NguoiDung.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin_ThongKe.aspx.cs">
+      <DependentUpon>Admin_ThongKe.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin_ThongKe.aspx.designer.cs">
+      <DependentUpon>Admin_ThongKe.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="BLL\AdminBLL.cs" />
+    <Compile Include="BLL\AuthBLL.cs" />
+    <Compile Include="BLL\LecturerBLL.cs" />
+    <Compile Include="BLL\NotificationBLL.cs" />
+    <Compile Include="BLL\OverlapChecker.cs" />
+    <Compile Include="BLL\PasswordHelper.cs" />
+    <Compile Include="BLL\PeriodHelper.cs" />
+    <Compile Include="BLL\PollStatBLL.cs" />
+    <Compile Include="BLL\StudentBLL.cs" />
+    <Compile Include="Controls\ucBangThongKe.ascx.cs">
+      <DependentUpon>ucBangThongKe.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\ucBangThongKe.ascx.designer.cs">
+      <DependentUpon>ucBangThongKe.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ucThongBao.ascx.cs">
+      <DependentUpon>ucThongBao.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\ucThongBao.ascx.designer.cs">
+      <DependentUpon>ucThongBao.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Core\BasePage.cs" />
+    <Compile Include="DAL\DbHelper.cs" />
+    <Compile Include="Dashboard.aspx.cs">
+      <DependentUpon>Dashboard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Dashboard.aspx.designer.cs">
+      <DependentUpon>Dashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="GV_LopMonHoc.aspx.cs">
+      <DependentUpon>GV_LopMonHoc.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="GV_LopMonHoc.aspx.designer.cs">
+      <DependentUpon>GV_LopMonHoc.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="GV_QuanLyDayBu.aspx.cs">
+      <DependentUpon>GV_QuanLyDayBu.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="GV_QuanLyDayBu.aspx.designer.cs">
+      <DependentUpon>GV_QuanLyDayBu.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="GV_TaoYeuCau.aspx.cs">
+      <DependentUpon>GV_TaoYeuCau.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="GV_TaoYeuCau.aspx.designer.cs">
+      <DependentUpon>GV_TaoYeuCau.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Login.aspx.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Login.aspx.designer.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Site.Master.cs">
+      <DependentUpon>Site.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Site.Master.designer.cs">
+      <DependentUpon>Site.Master</DependentUpon>
+    </Compile>
+    <Compile Include="SV_BinhChon.aspx.cs">
+      <DependentUpon>SV_BinhChon.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="SV_BinhChon.aspx.designer.cs">
+      <DependentUpon>SV_BinhChon.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="SV_LopCuaToi.aspx.cs">
+      <DependentUpon>SV_LopCuaToi.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="SV_LopCuaToi.aspx.designer.cs">
+      <DependentUpon>SV_LopCuaToi.aspx</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Site.Master" />
     <None Include="packages.config" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
