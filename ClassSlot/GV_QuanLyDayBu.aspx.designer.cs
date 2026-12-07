@@ -6,5 +6,26 @@
 
 namespace ClassSlot {
     public partial class GV_QuanLyDayBu {
+        protected global::System.Web.UI.WebControls.Panel pnlMessage;
+        protected global::System.Web.UI.WebControls.Label lblMessage;
+        protected global::System.Web.UI.WebControls.DropDownList ddlFilterClass;
+        protected global::System.Web.UI.WebControls.DropDownList ddlFilterStatus;
+        protected global::System.Web.UI.WebControls.Button btnRefresh;
+        protected global::System.Web.UI.WebControls.Panel pnlNoRequests;
+        protected global::System.Web.UI.WebControls.GridView gvRequests;
+        protected global::System.Web.UI.WebControls.Panel pnlDetail;
+        protected global::System.Web.UI.WebControls.Label lblDetailId;
+        protected global::System.Web.UI.WebControls.Label lblDetailTitle;
+        protected global::System.Web.UI.WebControls.Literal litDetailStatus;
+        protected global::System.Web.UI.WebControls.Button btnCancelRequest;
+        protected global::System.Web.UI.WebControls.Label lblDetailClass;
+        protected global::System.Web.UI.WebControls.Label lblDetailRoom;
+        protected global::System.Web.UI.WebControls.Label lblDetailDates;
+        protected global::System.Web.UI.WebControls.Label lblDetailReason;
+        protected global::System.Web.UI.WebControls.Panel pnlRejectReason;
+        protected global::System.Web.UI.WebControls.Label lblRejectReason;
+        protected global::System.Web.UI.WebControls.Panel pnlShareUrl;
+        protected global::System.Web.UI.WebControls.TextBox txtShareUrl;
+        protected global::ClassSlot.Controls.ucBangThongKe ucBangThongKe;
     }
 }

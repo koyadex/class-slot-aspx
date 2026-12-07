@@ -6,5 +6,22 @@
 
 namespace ClassSlot {
     public partial class GV_TaoYeuCau {
+        protected global::System.Web.UI.WebControls.Panel pnlMessage;
+        protected global::System.Web.UI.WebControls.Label lblMessage;
+        protected global::System.Web.UI.WebControls.HyperLink lnkCreatedRequest;
+        protected global::System.Web.UI.WebControls.Panel pnlNoClassWarning;
+        protected global::System.Web.UI.WebControls.Panel pnlFormContent;
+        protected global::System.Web.UI.WebControls.DropDownList ddlLopMonHoc;
+        protected global::System.Web.UI.WebControls.TextBox txtTieuDe;
+        protected global::System.Web.UI.WebControls.TextBox txtLyDoNghi;
+        protected global::System.Web.UI.WebControls.Button btnPrevWeek;
+        protected global::System.Web.UI.WebControls.Button btnCurrentWeek;
+        protected global::System.Web.UI.WebControls.Button btnNextWeek;
+        protected global::System.Web.UI.WebControls.Label lblWeekRange;
+        protected global::System.Web.UI.WebControls.Panel pnlBusyHint;
+        protected global::System.Web.UI.WebControls.Label lblBusyHint;
+        protected global::System.Web.UI.WebControls.Literal litScheduleGrid;
+        protected global::System.Web.UI.WebControls.HiddenField hfSelectedCells;
+        protected global::System.Web.UI.WebControls.Button btnSubmitRequest;
     }
 }

@@ -6,5 +6,25 @@
 
 namespace ClassSlot {
     public partial class GV_LopMonHoc {
+        protected global::System.Web.UI.WebControls.Panel pnlMessage;
+        protected global::System.Web.UI.WebControls.Label lblMessage;
+        protected global::System.Web.UI.WebControls.Label lblFormTitle;
+        protected global::System.Web.UI.WebControls.Button btnCancelEdit;
+        protected global::System.Web.UI.WebControls.TextBox txtMaLopMH;
+        protected global::System.Web.UI.WebControls.TextBox txtTenMonHoc;
+        protected global::System.Web.UI.WebControls.DropDownList ddlHocKy;
+        protected global::System.Web.UI.WebControls.TextBox txtNamHoc;
+        protected global::System.Web.UI.WebControls.Button btnSaveClass;
+        protected global::System.Web.UI.WebControls.Panel pnlNoClass;
+        protected global::System.Web.UI.WebControls.GridView gvClasses;
+        protected global::System.Web.UI.WebControls.Panel pnlNoSelectedClass;
+        protected global::System.Web.UI.WebControls.Panel pnlMemberSection;
+        protected global::System.Web.UI.WebControls.Label lblSelectedClassTitle;
+        protected global::System.Web.UI.WebControls.DropDownList ddlAvailableStudents;
+        protected global::System.Web.UI.WebControls.TextBox txtInviteKeyword;
+        protected global::System.Web.UI.WebControls.Button btnInviteStudent;
+        protected global::System.Web.UI.WebControls.DropDownList ddlMemberStatusFilter;
+        protected global::System.Web.UI.WebControls.Panel pnlNoMembers;
+        protected global::System.Web.UI.WebControls.GridView gvMembers;
     }
 }
