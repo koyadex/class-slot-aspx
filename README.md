@@ -37,11 +37,11 @@ class-slot-aspx/
 
 ## Sample Accounts (Password: `123456`)
 
-| Role | Username | Notes |
+| Role | Demo Username | Additional Seeded IDs / Notes |
 | :--- | :--- | :--- |
-| Admin | `admin` | Manages users, approves/rejects requests, assigns rooms |
-| Lecturer | `gv_khoa`, `gv_tuan` | Manages course classes, proposes 16-period slots, finalizes schedules |
-| Student | `sv01` – `sv06` | `sv05` pending approval on `LTWEB_HK1_26`; `sv06` not yet enrolled |
+| Admin | `admin` (`AD001`) | Manages users, approves/rejects requests, assigns rooms |
+| Lecturer | `gv_khoa` (`GV001`) | Also `gv_tuan` (`GV002`); classes `LTW26101`, `PTTK26101`, `CSDL26101` |
+| Student | `sv01` (`0024410001`) | Also `0024410002`–`0024410006` (`0024410005` pending on `LTW26101`; `0024410006` not yet enrolled) |
 
 ## Team Git Workflow
 

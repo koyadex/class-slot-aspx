@@ -28,9 +28,9 @@ Hệ thống chỉ có đúng **3 loại tài khoản** với quyền hạn tác
 | **B** | **Giảng viên** | Tổ chức lớp môn học và chốt lịch bù | Tạo/quản lý các lớp môn học mình dạy; **mời (Invite)** hoặc **duyệt yêu cầu xin vào lớp (Join Request)** của C; tạo yêu cầu dạy bù kèm các khung giờ rảnh; theo dõi thống kê trực tiếp; **chốt lịch chính thức** hoặc hủy đợt bù. |
 | **C** | **Sinh viên** | Tham gia lớp môn học và bình chọn | Xin vào lớp môn học (hoặc nhận lời mời từ B); nhận thông báo khi lớp có bảng chọn mở; **bình chọn khung giờ rảnh**; xem số lượng bình chọn của các bạn cùng lớp và lịch học bù đã chốt. |
 
-**Phân biệt quan trọng về khái niệm "Lớp":**
-- **Lớp hành chính (lớp niên khóa):** Lớp cố định từ năm nhất (ví dụ: `ĐHCNTT22A`), chỉ lưu như một trường thông tin phụ trên hồ sơ sinh viên để dễ nhận diện.
-- **Lớp môn học (`LopMonHoc`):** Đơn vị quản lý chính của hệ thống, gắn với môn học, học kỳ và 1 giảng viên phụ trách. Một sinh viên có thể tham gia nhiều lớp môn học trong cùng một học kỳ; một giảng viên có thể dạy nhiều lớp môn học khác nhau trong cùng một học kỳ.
+**Quy ước khái niệm "Lớp" & Mã số định danh:**
+- **Lớp môn học (`LopMonHoc`):** Đơn vị quản lý duy nhất của hệ thống (không quản lý lớp hành chính/lớp gốc của sinh viên), gắn với môn học, học kỳ và 1 giảng viên phụ trách. Mã lớp môn học đặt theo quy tắc `<Viết tắt môn><2 số năm học><1 số học kỳ><2 số thứ tự lớp>` (ví dụ: `LTW26101`, `PTTK26101`, `CSDL26101`).
+- **Mã sinh viên (`MaND`):** 10 chữ số bắt đầu bằng `0024` (ví dụ: `0024410001`–`0024410006`). Một sinh viên có thể tham gia nhiều lớp môn học trong cùng một học kỳ; một giảng viên có thể dạy nhiều lớp môn học khác nhau trong cùng một học kỳ.
 
 ---
 
@@ -148,7 +148,7 @@ Toàn bộ website sử dụng **1 MasterPage dùng chung (`Site.Master`)** có 
 
 | STT | Tên bảng | Các cột chính | Khóa & Ràng buộc toàn vẹn |
 | :--- | :--- | :--- | :--- |
-| 1 | `NguoiDung` | `MaND`, `TenDangNhap`, `MatKhau`, `HoTen`, `Email`, `VaiTro`, `LopHanhChinh`, `TrangThai`, `NgayTao` | PK: `MaND`. UNIQUE: `TenDangNhap`. CHECK: `VaiTro IN ('Admin','GiangVien','SinhVien')`. `MatKhau` lưu mã băm SHA-256; `LopHanhChinh` kiểu `NVARCHAR(20)`; `TrangThai BIT DEFAULT 1` (Khóa/Mở tài khoản). |
+| 1 | `NguoiDung` | `MaND`, `TenDangNhap`, `MatKhau`, `HoTen`, `Email`, `VaiTro`, `Avatar`, `TrangThai`, `NgayTao` | PK: `MaND` (SV: 10 số `0024xxxxxx`). UNIQUE: `TenDangNhap`. CHECK: `VaiTro IN ('Admin','GiangVien','SinhVien')`. `MatKhau` lưu mã băm SHA-256; `Avatar NVARCHAR(MAX)` lưu ảnh/preset đại diện; `TrangThai BIT DEFAULT 1` (Khóa/Mở tài khoản). |
 | 2 | `LopMonHoc` | `MaLopMH`, `TenMonHoc`, `HocKy`, `NamHoc`, `MaGiangVien`, `NgayTao` | PK: `MaLopMH`. FK: `MaGiangVien` tham chiếu `NguoiDung(MaND)`. |
 | 3 | `ThanhVienLop` | `MaLopMH`, `MaSinhVien`, `NguonThamGia`, `TrangThai`, `NgayCapNhat` | PK kép: `(MaLopMH, MaSinhVien)`. CHECK: `NguonThamGia IN ('GV_Moi','SV_XinVao')`, `TrangThai IN ('ChoDuyet','DaThamGia','TuChoi')`. |
 | 4 | `YeuCauDayBu` | `MaYeuCau`, `MaLopMH`, `TieuDe`, `LyDoNghi`, `PhongHoc`, `TrangThai`, `LyDoTuChoi`, `MaNguoiDuyet`, `NgayTao`, `NgayDuyet`, `NgayChot` | PK: `MaYeuCau` (IDENTITY). FK: `MaLopMH` tham chiếu `LopMonHoc`, `MaNguoiDuyet` tham chiếu `NguoiDung`. CHECK: `TrangThai IN ('ChoDuyet','DangMo','TuChoi','DaChot','DaHuy')`. |

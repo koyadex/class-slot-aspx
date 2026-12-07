@@ -13,7 +13,9 @@
 
 Website giải quyết quy trình sắp xếp lịch học bù trên giảng đường đại học: **Giảng viên** đề xuất các khung giờ rảnh (có chống trùng lịch tự động giữa nhiều lớp), **Admin (Giáo vụ)** kiểm duyệt và cấp phòng học, **Sinh viên** nhận thông báo theo đúng lớp môn học, bình chọn khung giờ phù hợp và theo dõi kết quả minh bạch.
 
-> **Lưu ý phân biệt:** **Lớp hành chính** (vd: `ĐHCNTT22A`) chỉ là trường thông tin phụ trên hồ sơ sinh viên. Đơn vị quản lý chính của hệ thống là **Lớp môn học (`LopMonHoc`)**, gắn với môn học, học kỳ và 1 giảng viên phụ trách.
+> **Lưu ý về khái niệm "Lớp" & Quy ước mã:** Đơn vị quản lý duy nhất của hệ thống là **Lớp môn học (`LopMonHoc`)**, không lưu lớp hành chính/lớp gốc. Quy ước mã chuẩn:
+> - **Mã sinh viên (`MaND`, 10 chữ số):** `0024` + `41` *(mã ngành CNTT)* + `0001..0006` (vd: `0024410001`–`0024410006`).
+> - **Mã lớp môn học (`MaLopMH`):** `<Viết tắt môn><2 số năm><1 số học kỳ><2 số thứ tự lớp>` (vd: `LTW26101`, `PTTK26101`, `CSDL26101`).
 
 | Ký hiệu | Vai trò (`VaiTro`) | Trách nhiệm chính |
 | :---: | :--- | :--- |
@@ -101,6 +103,7 @@ Toàn bộ khung nền đã có sẵn trên nhánh `main`, TV2 và TV3 **không 
 
 | Tệp đã dựng sẵn | Công dụng chính |
 | :--- | :--- |
+| `Site.Master` | Bố cục App Shell chuẩn (Left Sidebar thu gọn được + Sticky Topbar + Breadcrumb + Avatar Dropdown tích hợp **Đổi ảnh đại diện**, **Đổi mật khẩu** và **Đăng xuất**). |
 | `DAL/DbHelper.cs` | `ExecuteQuery`, `ExecuteScalar`, `ExecuteNonQuery`, `ExecuteInTransaction`, `Param` (chống SQL Injection). |
 | `BLL/PasswordHelper.cs` | `HashPassword(plainText)`, `VerifyPassword(plainText, hash)` (SHA-256). |
 | `BLL/PeriodHelper.cs` | `GetAllPeriods()`, `FormatPeriodRange(tietBD, tietKT)` (format chuẩn 16 tiết ĐH Đồng Tháp). |
@@ -121,7 +124,7 @@ Toàn bộ khung nền đã có sẵn trên nhánh `main`, TV2 và TV3 **không 
    ```
 2. Mở SQL Server Management Studio (SSMS), mở file `database/script.sql` và bấm **Execute** (tự tạo DB `QL_LichHocBu` + 7 bảng + dữ liệu mẫu).
 3. Mở file **`class-slot-aspx.sln`** bằng Visual Studio (2019/2022/2026), bấm **F5** để chạy thử.
-   - *Tài khoản test (mật khẩu chung `123456`):* Admin: `admin` | GV: `gv_khoa`, `gv_tuan` | SV: `sv01`–`sv06` (`sv05` đang chờ duyệt ở `LTWEB_HK1_26`, `sv06` chưa vào lớp để test link bình chọn).
+   - *Tài khoản demo nhanh (mật khẩu chung `123456`):* Admin: `admin` (`AD001`) | GV: `gv_khoa` (`GV001`) | SV: `sv01` (`0024410001`). Các SV khác đăng nhập bằng MSSV `0024410002`–`0024410006` (`0024410005` đang chờ duyệt ở `LTW26101`, `0024410006` chưa vào lớp để test link bình chọn).
    - *Nếu máy dùng SQL instance khác `.\SQLEXPRESS`:* sửa tạm chuỗi kết nối trong `ClassSlot/Web.config` để chạy local, **KHÔNG commit `Web.config` lên Git**.
 
 ### Bước 2: Quy tắc Git bắt buộc (tránh xung đột `.csproj`)
@@ -147,7 +150,7 @@ Toàn bộ khung nền đã có sẵn trên nhánh `main`, TV2 và TV3 **không 
 
 | Mốc thời gian | Thành viên 1 (Tech Lead) | Thành viên 2 (Admin + UML) | Thành viên 3 (Sinh viên + Slide) |
 | :--- | :--- | :--- | :--- |
-| **07/12 – 08/12** | ✅ Hoàn thiện `script.sql`, khung Solution, `DAL/BLL/Core`, `Login`, `Dashboard`, trang rỗng trên `main`. | Clone repo, chạy `script.sql`, đọc kỹ tài liệu này, tách nhánh `feat/admin-module`. | Clone repo, chạy `script.sql`, đọc kỹ tài liệu này, tách nhánh `feat/student-module`. |
+| **07/12 – 08/12** | ✅ Hoàn thiện `script.sql`, khung App Shell (Sidebar + Topbar + Avatar + Đổi mật khẩu), `DAL/BLL/Core`, và toàn bộ Cụm Giảng viên trên `main`. | Clone repo, chạy `script.sql`, đọc kỹ tài liệu này, tách nhánh `feat/admin-module`. | Clone repo, chạy `script.sql`, đọc kỹ tài liệu này, tách nhánh `feat/student-module`. |
 | **09/12 – 10/12** | Code xong Cụm Giảng viên (`GV_*` + lưới 16 tiết); review PR của TV2 & TV3. | Code xong 3 trang `Admin_*.aspx` + `AdminBLL.cs`, mở PR cuối ngày 10/12. | Code xong 2 trang `SV_*.aspx` + `StudentBLL.cs`, mở PR cuối ngày 10/12. |
 | **11/12** | Merge toàn bộ PR vào `main`; test tích hợp đầu–cuối; **Deploy lên Azure + Domain**. | Sửa theo PR Review; vẽ xong bộ **ảnh UML (.png)** gửi TV1. | Sửa theo PR Review; chụp xong bộ **ảnh UI (.png)** gửi TV1. |
 | **12/12 – 13/12** | Hoàn thiện & biên dịch **Quyển báo cáo LaTeX**; chốt `script.sql`. | Test chéo cụm Sinh viên; rà soát chính tả/số liệu báo cáo PDF. | Hoàn thành **Slide PowerPoint 15 phút**; test chéo cụm Admin. |
