@@ -8,8 +8,12 @@
         </asp:LinkButton>
     </div>
     <div class="card-body p-0">
-        <asp:Panel ID="pnlEmpty" runat="server" CssClass="p-4 text-center text-muted" Visible="false">
-            Hiện chưa có thông báo nào.
+        <asp:Panel ID="pnlEmpty" runat="server" CssClass="p-5 text-center text-muted" Visible="false">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light text-secondary mb-2" style="width: 48px; height: 48px;">
+                <i class="bi bi-bell-slash fs-5"></i>
+            </div>
+            <div class="fw-semibold text-dark small">Chưa có thông báo mới</div>
+            <div class="small">Các cập nhật về duyệt yêu cầu, mở bảng chọn và chốt lịch sẽ xuất hiện tại đây.</div>
         </asp:Panel>
         <asp:Repeater ID="rptThongBao" runat="server" OnItemCommand="rptThongBao_ItemCommand">
             <HeaderTemplate>

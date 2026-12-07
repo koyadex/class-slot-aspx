@@ -7,22 +7,33 @@
     <title><asp:ContentPlaceHolder ID="TitleContent" runat="server">ClassSlot - Quản lý lịch học bù</asp:ContentPlaceHolder></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-    <link href="~/Content/site.css?v=20261208" rel="stylesheet" runat="server" />
+    <link href="~/Content/site.css?v=20261208b" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
+    <%-- Khôi phục trạng thái thu gọn sidebar ngay lập tức để không bị giật bố cục khi chuyển trang --%>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('classslot_sidebar_collapsed') === '1') {
+                    document.body.classList.add('sidebar-collapsed');
+                }
+            } catch (e) { }
+        })();
+    </script>
+
     <form id="form1" runat="server">
         <div class="app-shell">
-            <%-- Thanh điều hướng cột trái (cố định trên desktop, drawer thu gọn trên mobile) --%>
+            <%-- Thanh điều hướng cột trái (Left Sidebar: 252px, thu gọn được xuống 72px trên desktop) --%>
             <aside class="app-sidebar-host">
                 <div class="offcanvas-lg offcanvas-start app-sidebar-offcanvas" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
                     <div class="app-sidebar-inner d-flex flex-column">
                         <div class="sidebar-brand d-flex align-items-center justify-content-between">
-                            <a href="Dashboard.aspx" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+                            <a href="Dashboard.aspx" class="d-flex align-items-center gap-2 text-decoration-none text-white" title="ClassSlot DThU">
                                 <span class="sidebar-brand-icon"><i class="bi bi-calendar2-check-fill"></i></span>
-                                <div>
-                                    <div id="appSidebarLabel" class="fw-bold lh-sm">ClassSlot DThU</div>
-                                    <div class="text-secondary" style="font-size: 0.72rem;">Quản lý lịch học bù</div>
+                                <div class="sidebar-brand-text">
+                                    <div id="appSidebarLabel" class="fw-bold lh-sm">ClassSlot</div>
+                                    <div class="text-secondary" style="font-size: 0.71rem;">Lịch học bù DThU</div>
                                 </div>
                             </a>
                             <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Đóng"></button>
@@ -32,10 +43,10 @@
                             <div class="sidebar-section-label">Chung</div>
                             <ul class="sidebar-nav">
                                 <li>
-                                    <a href="Dashboard.aspx" class='<%= GetNavLinkClass("Dashboard.aspx") %>'>
-                                        <i class="bi bi-speedometer2"></i>
-                                        <span class="flex-grow-1">Tổng quan</span>
-                                        <asp:Label ID="lblUnreadBadge" runat="server" CssClass="badge rounded-pill bg-danger" Visible="false" />
+                                    <a href="Dashboard.aspx" class='<%= GetNavLinkClass("Dashboard.aspx") %>' title="Tổng quan">
+                                        <i class="bi bi-grid-1x2-fill"></i>
+                                        <span class="sidebar-link-text flex-grow-1">Tổng quan</span>
+                                        <asp:Label ID="lblUnreadBadge" runat="server" CssClass="sidebar-badge badge rounded-pill bg-danger" Visible="false" />
                                     </a>
                                 </li>
                             </ul>
@@ -45,18 +56,18 @@
                                 <div class="sidebar-section-label">Quản trị (Giáo vụ)</div>
                                 <ul class="sidebar-nav">
                                     <li>
-                                        <a href="Admin_NguoiDung.aspx" class='<%= GetNavLinkClass("Admin_NguoiDung.aspx") %>'>
-                                            <i class="bi bi-people"></i><span>Quản lý người dùng</span>
+                                        <a href="Admin_NguoiDung.aspx" class='<%= GetNavLinkClass("Admin_NguoiDung.aspx") %>' title="Quản lý người dùng">
+                                            <i class="bi bi-people-fill"></i><span class="sidebar-link-text">Người dùng</span>
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="Admin_DuyetYeuCau.aspx" class='<%= GetNavLinkClass("Admin_DuyetYeuCau.aspx") %>'>
-                                            <i class="bi bi-check2-square"></i><span>Duyệt yêu cầu dạy bù</span>
+                                        <a href="Admin_DuyetYeuCau.aspx" class='<%= GetNavLinkClass("Admin_DuyetYeuCau.aspx") %>' title="Duyệt yêu cầu dạy bù">
+                                            <i class="bi bi-check2-square"></i><span class="sidebar-link-text">Duyệt yêu cầu</span>
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="Admin_ThongKe.aspx" class='<%= GetNavLinkClass("Admin_ThongKe.aspx") %>'>
-                                            <i class="bi bi-bar-chart-line"></i><span>Thống kê tổng hợp</span>
+                                        <a href="Admin_ThongKe.aspx" class='<%= GetNavLinkClass("Admin_ThongKe.aspx") %>' title="Thống kê tổng hợp">
+                                            <i class="bi bi-bar-chart-line-fill"></i><span class="sidebar-link-text">Thống kê</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -67,18 +78,18 @@
                                 <div class="sidebar-section-label">Giảng viên</div>
                                 <ul class="sidebar-nav">
                                     <li>
-                                        <a href="GV_LopMonHoc.aspx" class='<%= GetNavLinkClass("GV_LopMonHoc.aspx") %>'>
-                                            <i class="bi bi-journal-bookmark"></i><span>Lớp môn học</span>
+                                        <a href="GV_LopMonHoc.aspx" class='<%= GetNavLinkClass("GV_LopMonHoc.aspx") %>' title="Lớp môn học">
+                                            <i class="bi bi-journal-bookmark-fill"></i><span class="sidebar-link-text">Lớp môn học</span>
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="GV_TaoYeuCau.aspx" class='<%= GetNavLinkClass("GV_TaoYeuCau.aspx") %>'>
-                                            <i class="bi bi-calendar-plus"></i><span>Tạo yêu cầu dạy bù</span>
+                                        <a href="GV_TaoYeuCau.aspx" class='<%= GetNavLinkClass("GV_TaoYeuCau.aspx") %>' title="Tạo yêu cầu dạy bù">
+                                            <i class="bi bi-calendar-plus-fill"></i><span class="sidebar-link-text">Tạo yêu cầu bù</span>
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="GV_QuanLyDayBu.aspx" class='<%= GetNavLinkClass("GV_QuanLyDayBu.aspx") %>'>
-                                            <i class="bi bi-list-check"></i><span>Quản lý dạy bù</span>
+                                        <a href="GV_QuanLyDayBu.aspx" class='<%= GetNavLinkClass("GV_QuanLyDayBu.aspx") %>' title="Quản lý dạy bù">
+                                            <i class="bi bi-list-check"></i><span class="sidebar-link-text">Quản lý dạy bù</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -89,42 +100,96 @@
                                 <div class="sidebar-section-label">Sinh viên</div>
                                 <ul class="sidebar-nav">
                                     <li>
-                                        <a href="SV_LopCuaToi.aspx" class='<%= GetNavLinkClass("SV_LopCuaToi.aspx") %>'>
-                                            <i class="bi bi-mortarboard"></i><span>Lớp môn học của tôi</span>
+                                        <a href="SV_LopCuaToi.aspx" class='<%= GetNavLinkClass("SV_LopCuaToi.aspx") %>' title="Lớp môn học của tôi">
+                                            <i class="bi bi-mortarboard-fill"></i><span class="sidebar-link-text">Lớp của tôi</span>
                                         </a>
                                     </li>
                                 </ul>
                             </asp:PlaceHolder>
                         </div>
 
-                        <%-- Thông tin tài khoản & Đăng xuất ở đáy sidebar --%>
                         <div class="sidebar-footer">
-                            <div class="d-flex align-items-center gap-2 mb-3">
-                                <span class="sidebar-avatar"><asp:Label ID="lblAvatarInitial" runat="server" Text="U" /></span>
-                                <div class="min-w-0">
-                                    <div class="fw-semibold text-white text-truncate small"><asp:Label ID="lblHoTen" runat="server" /></div>
-                                    <span class="badge bg-primary bg-opacity-25 text-info border border-primary border-opacity-25" style="font-size: 0.7rem;">
-                                        <asp:Label ID="lblVaiTro" runat="server" />
-                                    </span>
+                            <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                                <i class="bi bi-building text-info"></i>
+                                <div class="sidebar-meta-text lh-sm">
+                                    <div class="text-white fw-semibold">HK1 &bull; 2026-2027</div>
+                                    <div style="font-size: 0.7rem;">ĐH Đồng Tháp</div>
                                 </div>
                             </div>
-                            <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn btn-outline-light btn-sm w-100" OnClick="btnLogout_Click" CausesValidation="false">
-                                <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
-                            </asp:LinkButton>
                         </div>
                     </div>
                 </div>
             </aside>
 
-            <%-- Khu vực nội dung chính bên phải --%>
+            <%-- Khu vực bên phải: Sticky Topbar + Nội dung chính --%>
             <div class="app-main">
-                <%-- Thanh tiêu đề rút gọn cho màn hình nhỏ (mobile/tablet) --%>
-                <header class="mobile-topbar d-lg-none d-flex align-items-center justify-content-between px-3 py-2 shadow-sm">
-                    <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar">
-                        <i class="bi bi-list fs-5"></i>
-                    </button>
-                    <span class="fw-bold"><i class="bi bi-calendar2-check-fill text-info me-1"></i>ClassSlot DThU</span>
-                    <span style="width: 38px;"></span>
+                <header class="app-topbar">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <%-- Nút mở drawer trên màn hình nhỏ --%>
+                        <button type="button" class="topbar-icon-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" title="Mở menu">
+                            <i class="bi bi-list fs-5"></i>
+                        </button>
+                        <%-- Nút thu gọn / mở rộng sidebar trên desktop --%>
+                        <button type="button" id="btnToggleSidebar" class="topbar-icon-btn d-none d-lg-inline-flex" title="Thu gọn / mở rộng thanh bên">
+                            <i class="bi bi-layout-sidebar-inset"></i>
+                        </button>
+
+                        <nav aria-label="breadcrumb" class="ms-1 text-truncate">
+                            <ol class="breadcrumb mb-0 small">
+                                <li class="breadcrumb-item text-muted d-none d-sm-inline"><asp:Label ID="lblBreadcrumbSection" runat="server" /></li>
+                                <li class="breadcrumb-item active fw-semibold text-dark"><asp:Label ID="lblBreadcrumbPage" runat="server" /></li>
+                            </ol>
+                        </nav>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-light text-secondary border fw-normal py-2 px-3 d-none d-md-inline-flex align-items-center gap-1">
+                            <i class="bi bi-calendar3 text-primary"></i>
+                            <asp:Label ID="lblTodayDate" runat="server" />
+                        </span>
+
+                        <%-- Nút chuông thông báo --%>
+                        <a href="Dashboard.aspx#thongbao" class="topbar-icon-btn position-relative" title="Xem thông báo">
+                            <i class="bi bi-bell"></i>
+                            <asp:Label ID="lblTopUnreadBadge" runat="server"
+                                CssClass="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                style="font-size: 0.65rem;" Visible="false" />
+                        </a>
+
+                        <%-- Cụm tài khoản góc phải trên (bấm vào Avatar để mở tùy chọn & Đăng xuất) --%>
+                        <div class="dropdown">
+                            <button type="button" class="topbar-account-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <asp:Literal ID="litTopAvatar" runat="server" />
+                                <div class="text-start d-none d-sm-block lh-sm">
+                                    <div class="fw-semibold small text-dark"><asp:Label ID="lblHoTen" runat="server" /></div>
+                                    <div class="text-muted" style="font-size: 0.72rem;"><asp:Label ID="lblVaiTro" runat="server" /></div>
+                                </div>
+                                <i class="bi bi-chevron-down text-muted small d-none d-sm-inline"></i>
+                            </button>
+
+                            <div class="dropdown-menu dropdown-menu-end account-dropdown-menu">
+                                <div class="px-3 py-2 d-flex align-items-center gap-2">
+                                    <asp:Literal ID="litMenuAvatar" runat="server" />
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold text-truncate small"><asp:Label ID="lblMenuFullName" runat="server" /></div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.75rem;">@<asp:Label ID="lblMenuUsername" runat="server" /></div>
+                                    </div>
+                                </div>
+                                <div class="dropdown-divider my-1"></div>
+                                <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" data-bs-toggle="modal" data-bs-target="#avatarModal">
+                                    <i class="bi bi-person-circle text-primary"></i>
+                                    <span>Đổi ảnh đại diện</span>
+                                </button>
+                                <div class="dropdown-divider my-1"></div>
+                                <asp:LinkButton ID="btnLogout" runat="server"
+                                    CssClass="dropdown-item d-flex align-items-center gap-2 py-2 text-danger"
+                                    OnClick="btnLogout_Click" CausesValidation="false">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Đăng xuất</span>
+                                </asp:LinkButton>
+                            </div>
+                        </div>
+                    </div>
                 </header>
 
                 <main class="app-content-wrap">
@@ -138,8 +203,222 @@
                 </footer>
             </div>
         </div>
+
+        <%-- Modal chỉnh sửa ảnh đại diện (chọn màu/biểu tượng hoặc tải ảnh thật từ máy, tự nén 128x128) --%>
+        <div class="modal fade" id="avatarModal" tabindex="-1" aria-labelledby="avatarModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="avatarModalLabel">
+                            <i class="bi bi-person-badge text-primary me-2"></i>Chỉnh sửa ảnh đại diện
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center mb-3">
+                            <div id="avatarPreview" class="user-avatar user-avatar-lg mx-auto" style="background-color: #2563eb;"></div>
+                            <div class="small text-muted mt-2">Xem trước ảnh đại diện của bạn</div>
+                        </div>
+
+                        <ul class="nav nav-pills nav-fill bg-light p-1 rounded mb-3" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active py-1 small" id="tabPresetBtn" data-bs-toggle="tab" data-bs-target="#tabPreset" type="button" role="tab">
+                                    <i class="bi bi-palette me-1"></i>Biểu tượng &amp; Màu
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-1 small" id="tabUploadBtn" data-bs-toggle="tab" data-bs-target="#tabUpload" type="button" role="tab">
+                                    <i class="bi bi-upload me-1"></i>Tải ảnh từ máy
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="tabPreset" role="tabpanel">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Chọn màu nền</label>
+                                    <div class="d-flex flex-wrap gap-2" id="avatarColorPicker">
+                                        <button type="button" class="avatar-swatch" data-color="#2563eb" style="background:#2563eb;" title="Xanh dương"></button>
+                                        <button type="button" class="avatar-swatch" data-color="#0284c7" style="background:#0284c7;" title="Xanh biển"></button>
+                                        <button type="button" class="avatar-swatch" data-color="#059669" style="background:#059669;" title="Xanh lá"></button>
+                                        <button type="button" class="avatar-swatch" data-color="#0d9488" style="background:#0d9488;" title="Xanh ngọc"></button>
+                                        <button type="button" class="avatar-swatch" data-color="#7c3aed" style="background:#7c3aed;" title="Tím"></button>
+                                        <button type="button" class="avatar-swatch" data-color="#db2777" style="background:#db2777;" title="Hồng"></button>
+                                        <button type="button" class="avatar-swatch" data-color="#d97706" style="background:#d97706;" title="Cam"></button>
+                                        <button type="button" class="avatar-swatch" data-color="#334155" style="background:#334155;" title="Xám đậm"></button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label small fw-semibold">Chọn biểu tượng</label>
+                                    <div class="d-flex flex-wrap gap-2" id="avatarIconPicker">
+                                        <button type="button" class="avatar-icon-option fw-bold" data-icon="initial" title="Chữ cái đầu tên">Aa</button>
+                                        <button type="button" class="avatar-icon-option" data-icon="bi-mortarboard-fill" title="Học thuật"><i class="bi bi-mortarboard-fill"></i></button>
+                                        <button type="button" class="avatar-icon-option" data-icon="bi-book-half" title="Sách"><i class="bi bi-book-half"></i></button>
+                                        <button type="button" class="avatar-icon-option" data-icon="bi-laptop" title="Laptop"><i class="bi bi-laptop"></i></button>
+                                        <button type="button" class="avatar-icon-option" data-icon="bi-code-slash" title="Lập trình"><i class="bi bi-code-slash"></i></button>
+                                        <button type="button" class="avatar-icon-option" data-icon="bi-stars" title="Ngôi sao"><i class="bi bi-stars"></i></button>
+                                        <button type="button" class="avatar-icon-option" data-icon="bi-shield-check" title="Quản trị"><i class="bi bi-shield-check"></i></button>
+                                        <button type="button" class="avatar-icon-option" data-icon="bi-person-fill" title="Mặc định"><i class="bi bi-person-fill"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="tabUpload" role="tabpanel">
+                                <label for="avatarFileInput" class="form-label small fw-semibold">Chọn tệp ảnh (JPG, PNG, WebP)</label>
+                                <input type="file" id="avatarFileInput" class="form-control" accept="image/*" />
+                                <div class="form-text">Ảnh sẽ tự động được cắt vuông ở giữa và nén gọn (128&times;128px) trước khi lưu vào tài khoản.</div>
+                            </div>
+                        </div>
+
+                        <asp:HiddenField ID="hfAvatarValue" runat="server" />
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" id="btnResetAvatar" class="btn btn-sm btn-outline-secondary">Khôi phục mặc định</button>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                            <asp:Button ID="btnSaveAvatar" runat="server" Text="Lưu ảnh đại diện" CssClass="btn btn-primary fw-semibold" OnClick="btnSaveAvatar_Click" CausesValidation="false" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </form>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            // Thu gọn / mở rộng Sidebar trên desktop
+            var toggleBtn = document.getElementById('btnToggleSidebar');
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function () {
+                    document.body.classList.toggle('sidebar-collapsed');
+                    try {
+                        localStorage.setItem(
+                            'classslot_sidebar_collapsed',
+                            document.body.classList.contains('sidebar-collapsed') ? '1' : '0'
+                        );
+                    } catch (e) { }
+                });
+            }
+
+            // Điều khiển Modal chỉnh sửa ảnh đại diện
+            var hfAvatar = document.getElementById('<%= hfAvatarValue.ClientID %>');
+            var preview = document.getElementById('avatarPreview');
+            var fileInput = document.getElementById('avatarFileInput');
+            var resetBtn = document.getElementById('btnResetAvatar');
+            var userInitial = '<%= Server.HtmlEncode(CurrentInitial) %>';
+
+            if (!hfAvatar || !preview) return;
+
+            var selectedColor = '#2563eb';
+            var selectedIcon = 'initial';
+
+            function renderAvatarPreview(val) {
+                if (val && val.indexOf('data:image/') === 0) {
+                    preview.style.backgroundColor = 'transparent';
+                    preview.innerHTML = '<img src="' + val + '" alt="Avatar" />';
+                    return;
+                }
+
+                var color = selectedColor;
+                var icon = selectedIcon;
+                if (val && val.indexOf('preset:') === 0) {
+                    var parts = val.substring(7).split('|');
+                    if (parts[0]) color = parts[0];
+                    if (parts[1]) icon = parts[1];
+                }
+
+                preview.style.backgroundColor = color;
+                if (icon && icon !== 'initial') {
+                    preview.innerHTML = '<i class="bi ' + icon + '"></i>';
+                } else {
+                    preview.textContent = userInitial || 'U';
+                }
+            }
+
+            function syncPresetActiveUI() {
+                document.querySelectorAll('#avatarColorPicker .avatar-swatch').forEach(function (el) {
+                    el.classList.toggle('active', el.getAttribute('data-color') === selectedColor);
+                });
+                document.querySelectorAll('#avatarIconPicker .avatar-icon-option').forEach(function (el) {
+                    el.classList.toggle('active', el.getAttribute('data-icon') === selectedIcon);
+                });
+            }
+
+            function initFromHidden() {
+                var val = hfAvatar.value || '';
+                if (val.indexOf('preset:') === 0) {
+                    var parts = val.substring(7).split('|');
+                    if (parts[0]) selectedColor = parts[0];
+                    if (parts[1]) selectedIcon = parts[1];
+                }
+                syncPresetActiveUI();
+                renderAvatarPreview(val);
+            }
+
+            document.querySelectorAll('#avatarColorPicker .avatar-swatch').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    selectedColor = this.getAttribute('data-color');
+                    hfAvatar.value = 'preset:' + selectedColor + '|' + selectedIcon;
+                    syncPresetActiveUI();
+                    renderAvatarPreview(hfAvatar.value);
+                });
+            });
+
+            document.querySelectorAll('#avatarIconPicker .avatar-icon-option').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    selectedIcon = this.getAttribute('data-icon');
+                    hfAvatar.value = 'preset:' + selectedColor + '|' + selectedIcon;
+                    syncPresetActiveUI();
+                    renderAvatarPreview(hfAvatar.value);
+                });
+            });
+
+            if (fileInput) {
+                fileInput.addEventListener('change', function () {
+                    var file = this.files && this.files[0];
+                    if (!file) return;
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        var img = new Image();
+                        img.onload = function () {
+                            // Cắt vuông giữa ảnh và thu nhỏ còn 128x128px dạng JPEG
+                            var size = Math.min(img.width, img.height);
+                            var sx = (img.width - size) / 2;
+                            var sy = (img.height - size) / 2;
+                            var canvas = document.createElement('canvas');
+                            canvas.width = 128;
+                            canvas.height = 128;
+                            var ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, sx, sy, size, size, 0, 0, 128, 128);
+                            var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                            hfAvatar.value = dataUrl;
+                            renderAvatarPreview(dataUrl);
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function () {
+                    selectedColor = '#2563eb';
+                    selectedIcon = 'initial';
+                    hfAvatar.value = '';
+                    if (fileInput) fileInput.value = '';
+                    syncPresetActiveUI();
+                    renderAvatarPreview('');
+                });
+            }
+
+            var modalEl = document.getElementById('avatarModal');
+            if (modalEl) {
+                modalEl.addEventListener('show.bs.modal', initFromHidden);
+            }
+            initFromHidden();
+        })();
+    </script>
     <asp:ContentPlaceHolder ID="ScriptsContent" runat="server" />
 </body>
 </html>

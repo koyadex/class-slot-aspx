@@ -13,11 +13,20 @@ namespace ClassSlot {
         protected global::System.Web.UI.WebControls.PlaceHolder phAdminMenu;
         protected global::System.Web.UI.WebControls.PlaceHolder phLecturerMenu;
         protected global::System.Web.UI.WebControls.PlaceHolder phStudentMenu;
-        protected global::System.Web.UI.WebControls.Label lblAvatarInitial;
+        protected global::System.Web.UI.WebControls.Label lblBreadcrumbSection;
+        protected global::System.Web.UI.WebControls.Label lblBreadcrumbPage;
+        protected global::System.Web.UI.WebControls.Label lblTodayDate;
+        protected global::System.Web.UI.WebControls.Label lblTopUnreadBadge;
+        protected global::System.Web.UI.WebControls.Literal litTopAvatar;
         protected global::System.Web.UI.WebControls.Label lblHoTen;
         protected global::System.Web.UI.WebControls.Label lblVaiTro;
+        protected global::System.Web.UI.WebControls.Literal litMenuAvatar;
+        protected global::System.Web.UI.WebControls.Label lblMenuFullName;
+        protected global::System.Web.UI.WebControls.Label lblMenuUsername;
         protected global::System.Web.UI.WebControls.LinkButton btnLogout;
         protected global::System.Web.UI.WebControls.ContentPlaceHolder MainContent;
+        protected global::System.Web.UI.WebControls.HiddenField hfAvatarValue;
+        protected global::System.Web.UI.WebControls.Button btnSaveAvatar;
         protected global::System.Web.UI.WebControls.ContentPlaceHolder ScriptsContent;
     }
 }

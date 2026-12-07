@@ -21,25 +21,40 @@
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="card metric-card h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-1"><asp:Label ID="lblCard1Title" runat="server" /></div>
-                    <div class="metric-value text-primary"><asp:Label ID="lblCard1Count" runat="server" Text="0" /></div>
+                <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                        <div class="text-muted small fw-semibold mb-1"><asp:Label ID="lblCard1Title" runat="server" /></div>
+                        <div class="metric-value text-primary"><asp:Label ID="lblCard1Count" runat="server" Text="0" /></div>
+                    </div>
+                    <span class="metric-icon-box bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </span>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="card metric-card h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-1"><asp:Label ID="lblCard2Title" runat="server" /></div>
-                    <div class="metric-value text-warning"><asp:Label ID="lblCard2Count" runat="server" Text="0" /></div>
+                <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                        <div class="text-muted small fw-semibold mb-1"><asp:Label ID="lblCard2Title" runat="server" /></div>
+                        <div class="metric-value text-warning"><asp:Label ID="lblCard2Count" runat="server" Text="0" /></div>
+                    </div>
+                    <span class="metric-icon-box bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-hourglass-split"></i>
+                    </span>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="card metric-card h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-1"><asp:Label ID="lblCard3Title" runat="server" /></div>
-                    <div class="metric-value text-success"><asp:Label ID="lblCard3Count" runat="server" Text="0" /></div>
+                <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                        <div class="text-muted small fw-semibold mb-1"><asp:Label ID="lblCard3Title" runat="server" /></div>
+                        <div class="metric-value text-success"><asp:Label ID="lblCard3Count" runat="server" Text="0" /></div>
+                    </div>
+                    <span class="metric-icon-box bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-calendar2-check-fill"></i>
+                    </span>
                 </div>
             </div>
         </div>
@@ -90,7 +105,7 @@
             </div>
         </div>
 
-        <div class="col-lg-5">
+        <div class="col-lg-5" id="thongbao">
             <uc:ThongBao ID="ucThongBao" runat="server" MaxItems="10" />
         </div>
     </div>
