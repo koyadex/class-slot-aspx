@@ -4,25 +4,43 @@ body {
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-/* Bố cục Sidebar cột trái + Vùng nội dung chính */
+/* Bố cục Sidebar cột trái + Vùng nội dung chính (tương thích Bootstrap 5.3) */
 .app-shell {
     min-height: 100vh;
     display: flex;
+    align-items: stretch;
 }
 
-.app-sidebar {
-    width: 260px;
+.app-sidebar-host {
+    width: 0;
     flex-shrink: 0;
+}
+
+.app-sidebar-offcanvas {
+    --bs-offcanvas-width: 260px;
     background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
     color: #e2e8f0;
 }
 
+.app-sidebar-inner {
+    width: 260px;
+    min-height: 100%;
+    height: 100%;
+    color: #e2e8f0;
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+}
+
 @media (min-width: 992px) {
-    .app-sidebar.offcanvas-lg {
+    .app-sidebar-host {
+        width: 260px;
         position: sticky;
         top: 0;
         height: 100vh;
-        width: 260px;
+        background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    }
+
+    .app-sidebar-inner {
+        height: 100vh;
     }
 }
 
@@ -41,6 +59,7 @@ body {
     justify-content: center;
     color: #ffffff;
     font-size: 1.15rem;
+    flex-shrink: 0;
 }
 
 .sidebar-section-label {
