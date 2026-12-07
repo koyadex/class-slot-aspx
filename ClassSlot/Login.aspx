@@ -45,8 +45,8 @@
             </div>
 
             <div class="border-top pt-3 text-muted small">
-                <div class="fw-semibold mb-1">Tài khoản thử nghiệm (mật khẩu: <code>123456</code>):</div>
-                <div>Admin: <code>admin</code> &bull; GV: <code>gv_khoa</code>, <code>gv_tuan</code> &bull; SV: <code>sv01</code>..<code>sv06</code></div>
+                <div class="fw-semibold mb-1">Tài khoản demo (mật khẩu: <code>123456</code>):</div>
+                <div>Admin: <code>admin</code> &bull; Giảng viên: <code>gv_khoa</code> &bull; Sinh viên: <code>sv01</code></div>
             </div>
         </div>
     </form>

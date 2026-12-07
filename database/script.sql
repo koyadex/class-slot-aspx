@@ -32,20 +32,19 @@ GO
 
 -- Bảng 1: NguoiDung (Admin, Giảng viên, Sinh viên)
 CREATE TABLE dbo.NguoiDung (
-    MaND         VARCHAR(20)   NOT NULL PRIMARY KEY,
-    TenDangNhap  VARCHAR(50)   NOT NULL UNIQUE,
-    MatKhau      VARCHAR(100)  NOT NULL, -- Lưu mã băm SHA-256 (64 ký tự hex viết thường)
-    HoTen        NVARCHAR(100) NOT NULL,
-    Email        VARCHAR(100)  NULL,
-    VaiTro       VARCHAR(20)   NOT NULL CHECK (VaiTro IN ('Admin', 'GiangVien', 'SinhVien')),
-    LopHanhChinh NVARCHAR(20)  NULL, -- Chỉ dùng cho Sinh viên (hỗ trợ tiếng Việt, vd: ĐHCNTT22A)
-    Avatar       NVARCHAR(MAX) NULL, -- Lưu cấu hình avatar (preset:color|icon hoặc data:image/... đã nén nhỏ)
-    TrangThai    BIT           NOT NULL DEFAULT 1, -- 1: Đang hoạt động, 0: Đã khóa (tránh lỗi FK khi xóa)
-    NgayTao      DATETIME      NOT NULL DEFAULT GETDATE()
+    MaND        VARCHAR(20)   NOT NULL PRIMARY KEY, -- SV: 10 số dạng 0024xxxxxx; GV: GVxxx; Admin: ADxxx
+    TenDangNhap VARCHAR(50)   NOT NULL UNIQUE,
+    MatKhau     VARCHAR(100)  NOT NULL, -- Lưu mã băm SHA-256 (64 ký tự hex viết thường)
+    HoTen       NVARCHAR(100) NOT NULL,
+    Email       VARCHAR(100)  NULL,
+    VaiTro      VARCHAR(20)   NOT NULL CHECK (VaiTro IN ('Admin', 'GiangVien', 'SinhVien')),
+    Avatar      NVARCHAR(MAX) NULL, -- Lưu tùy chỉnh avatar (preset:color|icon hoặc ảnh nén data URL)
+    TrangThai   BIT           NOT NULL DEFAULT 1, -- 1: Đang hoạt động, 0: Đã khóa (tránh lỗi FK khi xóa)
+    NgayTao     DATETIME      NOT NULL DEFAULT GETDATE()
 );
 GO
 
--- Bảng 2: LopMonHoc (Đơn vị lớp học phần theo học kỳ)
+-- Bảng 2: LopMonHoc (Đơn vị lớp học phần theo học kỳ; MaLopMH dạng <VIET_TAT><NAM2SO><HK><STT2SO>)
 CREATE TABLE dbo.LopMonHoc (
     MaLopMH     VARCHAR(30)   NOT NULL PRIMARY KEY,
     TenMonHoc   NVARCHAR(150) NOT NULL,
@@ -120,7 +119,7 @@ CREATE TABLE dbo.BinhChon (
 );
 GO
 
--- Bảng 7: ThongBao (Thông báo nội bộ tự động khi Admin duyệt mở bảng hoặc GV chốt lịch)
+-- Bảng 7: ThongBao (Thông báo nội bộ tự động khi có yêu cầu mới, Admin duyệt/từ chối, GV chốt/hủy lịch)
 CREATE TABLE dbo.ThongBao (
     MaThongBao  INT           IDENTITY(1,1) NOT NULL PRIMARY KEY,
     MaNguoiNhan VARCHAR(20)   NOT NULL,
@@ -135,113 +134,116 @@ GO
 
 -- ============================================================================
 -- 2. CHÈN DỮ LIỆU MẪU (1 ADMIN, 2 GIẢNG VIÊN, 6 SINH VIÊN, ĐỦ 5 TRẠNG THÁI)
--- Mật khẩu mẫu thống nhất: 123456
+-- Quy ước mã:
+--   + Mã SV: 0024 + 41 (CNTT) + 0001..0006 (10 chữ số)
+--   + Mã lớp môn học: <Viết tắt môn><2 số năm học><1 số học kỳ><2 số thứ tự lớp>
+--   + 3 tài khoản demo nhanh (mật khẩu chung: 123456): admin, gv_khoa, sv01
 -- SHA-256('123456') = 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
 -- ============================================================================
 
-INSERT INTO dbo.NguoiDung (MaND, TenDangNhap, MatKhau, HoTen, Email, VaiTro, LopHanhChinh, TrangThai) VALUES
-('AD01', 'admin',    '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Nguyễn Văn Quản',  'admin@dthu.edu.vn',   'Admin',     NULL,          1),
-('GV01', 'gv_khoa',  '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Trần Minh Khoa',   'tmkhoa@dthu.edu.vn',  'GiangVien', NULL,          1),
-('GV02', 'gv_tuan',  '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Lê Quốc Tuấn',     'lqtuan@dthu.edu.vn',  'GiangVien', NULL,          1),
-('SV01', 'sv01',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Phạm Hoàng An',    'sv01@dthu.edu.vn',    'SinhVien',  N'ĐHCNTT22A',  1),
-('SV02', 'sv02',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Nguyễn Thị Bình',  'sv02@dthu.edu.vn',    'SinhVien',  N'ĐHCNTT22A',  1),
-('SV03', 'sv03',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Võ Thành Công',    'sv03@dthu.edu.vn',    'SinhVien',  N'ĐHCNTT22A',  1),
-('SV04', 'sv04',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Trần Ngọc Dung',   'sv04@dthu.edu.vn',    'SinhVien',  N'ĐHCNTT22B',  1),
-('SV05', 'sv05',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Huỳnh Gia Huy',    'sv05@dthu.edu.vn',    'SinhVien',  N'ĐHCNTT22B',  1),
-('SV06', 'sv06',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Đặng Minh Khôi',   'sv06@dthu.edu.vn',    'SinhVien',  N'ĐHCNTT22B',  1);
+INSERT INTO dbo.NguoiDung (MaND, TenDangNhap, MatKhau, HoTen, Email, VaiTro, TrangThai) VALUES
+('AD001',      'admin',      '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Nguyễn Văn Quản',  'admin@dthu.edu.vn',       'Admin',     1),
+('GV001',      'gv_khoa',    '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Trần Minh Khoa',   'tmkhoa@dthu.edu.vn',      'GiangVien', 1),
+('GV002',      'gv_tuan',    '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Lê Quốc Tuấn',     'lqtuan@dthu.edu.vn',      'GiangVien', 1),
+('0024410001', 'sv01',       '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Phạm Hoàng An',    '0024410001@dthu.edu.vn',  'SinhVien',  1),
+('0024410002', '0024410002', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Nguyễn Thị Bình',  '0024410002@dthu.edu.vn',  'SinhVien',  1),
+('0024410003', '0024410003', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Võ Thành Công',    '0024410003@dthu.edu.vn',  'SinhVien',  1),
+('0024410004', '0024410004', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Trần Ngọc Dung',   '0024410004@dthu.edu.vn',  'SinhVien',  1),
+('0024410005', '0024410005', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Huỳnh Gia Huy',    '0024410005@dthu.edu.vn',  'SinhVien',  1),
+('0024410006', '0024410006', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Đặng Minh Khôi',   '0024410006@dthu.edu.vn',  'SinhVien',  1);
 GO
 
--- 3 Lớp môn học (GV01 dạy 2 lớp để test chống trùng lịch dạy bù giữa nhiều lớp)
+-- 3 Lớp môn học (GV001 dạy 2 lớp để test chống trùng lịch dạy bù giữa nhiều lớp)
 INSERT INTO dbo.LopMonHoc (MaLopMH, TenMonHoc, HocKy, NamHoc, MaGiangVien) VALUES
-('LTWEB_HK1_26', N'Lập trình Web ASPX',            1, '2026-2027', 'GV01'),
-('PTTK_HK1_26',  N'Phân tích Thiết kế Hệ thống',   1, '2026-2027', 'GV01'),
-('CSDL_HK1_26',  N'Hệ quản trị Cơ sở dữ liệu',     1, '2026-2027', 'GV02');
+('LTW26101',  N'Lập trình Web ASPX',            1, '2026-2027', 'GV001'),
+('PTTK26101', N'Phân tích Thiết kế Hệ thống',   1, '2026-2027', 'GV001'),
+('CSDL26101', N'Hệ quản trị Cơ sở dữ liệu',     1, '2026-2027', 'GV002');
 GO
 
 -- Thành viên lớp môn học:
--- Lưu ý: SV05 đang ChoDuyet ở LTWEB_HK1_26 (để GV test duyệt)
---        SV06 CHƯA có trong LTWEB_HK1_26 (để SV06 test mở URL bảng chọn -> Xin vào lớp)
+-- Lưu ý: 0024410005 đang ChoDuyet ở LTW26101 (để GV test duyệt)
+--        0024410006 CHƯA có trong LTW26101 (để test mở URL bảng chọn -> Xin vào lớp hoặc GV mời)
 INSERT INTO dbo.ThanhVienLop (MaLopMH, MaSinhVien, NguonThamGia, TrangThai) VALUES
-('LTWEB_HK1_26', 'SV01', 'GV_Moi',    'DaThamGia'),
-('LTWEB_HK1_26', 'SV02', 'GV_Moi',    'DaThamGia'),
-('LTWEB_HK1_26', 'SV03', 'SV_XinVao', 'DaThamGia'),
-('LTWEB_HK1_26', 'SV04', 'SV_XinVao', 'DaThamGia'),
-('LTWEB_HK1_26', 'SV05', 'SV_XinVao', 'ChoDuyet'),
-('PTTK_HK1_26',  'SV01', 'GV_Moi',    'DaThamGia'),
-('PTTK_HK1_26',  'SV02', 'GV_Moi',    'DaThamGia'),
-('PTTK_HK1_26',  'SV05', 'GV_Moi',    'DaThamGia'),
-('CSDL_HK1_26',  'SV03', 'GV_Moi',    'DaThamGia'),
-('CSDL_HK1_26',  'SV04', 'GV_Moi',    'DaThamGia'),
-('CSDL_HK1_26',  'SV06', 'SV_XinVao', 'DaThamGia');
+('LTW26101',  '0024410001', 'GV_Moi',    'DaThamGia'),
+('LTW26101',  '0024410002', 'GV_Moi',    'DaThamGia'),
+('LTW26101',  '0024410003', 'SV_XinVao', 'DaThamGia'),
+('LTW26101',  '0024410004', 'SV_XinVao', 'DaThamGia'),
+('LTW26101',  '0024410005', 'SV_XinVao', 'ChoDuyet'),
+('PTTK26101', '0024410001', 'GV_Moi',    'DaThamGia'),
+('PTTK26101', '0024410002', 'GV_Moi',    'DaThamGia'),
+('PTTK26101', '0024410005', 'GV_Moi',    'DaThamGia'),
+('CSDL26101', '0024410003', 'GV_Moi',    'DaThamGia'),
+('CSDL26101', '0024410004', 'GV_Moi',    'DaThamGia'),
+('CSDL26101', '0024410006', 'SV_XinVao', 'DaThamGia');
 GO
 
 -- 5 Yêu cầu dạy bù phủ đủ 5 trạng thái: DangMo, ChoDuyet, DaChot, TuChoi, DaHuy
 INSERT INTO dbo.YeuCauDayBu (MaLopMH, TieuDe, LyDoNghi, PhongHoc, TrangThai, LyDoTuChoi, MaNguoiDuyet, NgayTao, NgayDuyet, NgayChot) VALUES
--- MaYeuCau = 1: Đang mở bình chọn (SV01-SV04 bình chọn được; SV06 mở URL phải xin vào lớp)
-('LTWEB_HK1_26', N'Học bù buổi thực hành tuần 10', N'Giảng viên đi công tác hội nghị khoa học', N'B1.204', 'DangMo', NULL, 'AD01', '2026-12-06 08:30:00', '2026-12-06 10:00:00', NULL),
+-- MaYeuCau = 1: Đang mở bình chọn (0024410001-0004 bình chọn được; 0024410006 mở URL phải xin vào lớp)
+('LTW26101',  N'Học bù buổi thực hành tuần 10',   N'Giảng viên đi công tác hội nghị khoa học', N'B1.204', 'DangMo',   NULL, 'AD001', '2026-12-06 08:30:00', '2026-12-06 10:00:00', NULL),
 
 -- MaYeuCau = 2: Chờ Admin duyệt (dùng để TV2 test duyệt + điền phòng học)
-('PTTK_HK1_26',  N'Học bù chương Thiết kế CSDL',   N'Nghỉ đột xuất do việc cá nhân',           NULL,      'ChoDuyet', NULL, NULL, '2026-12-07 09:00:00', NULL, NULL),
+('PTTK26101', N'Học bù chương Thiết kế CSDL',     N'Nghỉ đột xuất do việc cá nhân',           NULL,      'ChoDuyet', NULL, NULL,    '2026-12-07 09:00:00', NULL,                  NULL),
 
 -- MaYeuCau = 3: Đã chốt lịch (dùng để TV3 test khóa bình chọn và xem lịch chính thức; Khung 7 không chốt được giải phóng)
-('CSDL_HK1_26',  N'Học bù chuyên đề Trigger & SP', N'Nghỉ lễ chuyển buổi',                      N'C2.105', 'DaChot', NULL, 'AD01', '2026-12-03 14:00:00', '2026-12-03 15:30:00', '2026-12-05 16:00:00'),
+('CSDL26101', N'Học bù chuyên đề Trigger & SP',   N'Nghỉ lễ chuyển buổi',                      N'C2.105', 'DaChot',   NULL, 'AD001', '2026-12-03 14:00:00', '2026-12-03 15:30:00', '2026-12-05 16:00:00'),
 
 -- MaYeuCau = 4: Đã bị Admin từ chối (dùng cho trang Thống kê Admin & kiểm tra giải phóng lịch bận)
-('PTTK_HK1_26',  N'Học bù ôn tập giữa kỳ',         N'Bổ sung tiết bài tập',                     NULL,      'TuChoi', N'Trùng lịch thi kết thúc học phần toàn khoa', 'AD01', '2026-12-01 09:00:00', '2026-12-01 11:00:00', NULL),
+('PTTK26101', N'Học bù ôn tập giữa kỳ',           N'Bổ sung tiết bài tập',                     NULL,      'TuChoi',   N'Trùng lịch thi kết thúc học phần toàn khoa', 'AD001', '2026-12-01 09:00:00', '2026-12-01 11:00:00', NULL),
 
 -- MaYeuCau = 5: Giảng viên đã hủy đợt (dùng cho lọc/thống kê trạng thái DaHuy & giải phóng lịch bận)
-('LTWEB_HK1_26', N'Học bù bổ sung buổi tối tuần 9', N'Giảng viên bận họp hội đồng',             N'B1.202', 'DaHuy', NULL, 'AD01', '2026-12-02 08:00:00', '2026-12-02 09:30:00', NULL);
+('LTW26101',  N'Học bù bổ sung buổi tối tuần 9',  N'Giảng viên bận họp hội đồng',             N'B1.202', 'DaHuy',    NULL, 'AD001', '2026-12-02 08:00:00', '2026-12-02 09:30:00', NULL);
 GO
 
 -- Khung giờ đề xuất cho 5 yêu cầu trên (phủ đủ 3 buổi: Sáng 1-6, Chiều 7-11, Tối 12-16)
--- Lưu ý: GV01 đang bận các khung giờ của MaYeuCau = 1 (DangMo) và 2 (ChoDuyet) -> test tô xám & chặn trùng!
+-- Lưu ý: GV001 đang bận các khung giờ của MaYeuCau = 1 (DangMo) và 2 (ChoDuyet) -> test tô xám & chặn trùng!
 --        Khung giờ của MaYeuCau = 4 (TuChoi), 5 (DaHuy) và Khung 7 (không chốt của MaYeuCau = 3) KHÔNG tính là bận.
 INSERT INTO dbo.KhungGioDeXuat (MaYeuCau, NgayHoc, TietBatDau, TietKetThuc, LaKhungGioChot) VALUES
--- Yêu cầu 1 (LTWEB_HK1_26 - DangMo): MaKhungGio 1 (Sáng), 2 (Chiều), 3 (Tối 12-14)
+-- Yêu cầu 1 (LTW26101 - DangMo): MaKhungGio 1 (Sáng), 2 (Chiều), 3 (Tối 12-14)
 (1, '2026-12-17', 1, 4, 0),
 (1, '2026-12-18', 7, 10, 0),
 (1, '2026-12-19', 12, 14, 0),
 
--- Yêu cầu 2 (PTTK_HK1_26 - ChoDuyet): MaKhungGio 4, 5
+-- Yêu cầu 2 (PTTK26101 - ChoDuyet): MaKhungGio 4, 5
 (2, '2026-12-20', 1, 4, 0),
 (2, '2026-12-21', 7, 10, 0),
 
--- Yêu cầu 3 (CSDL_HK1_26 - DaChot): MaKhungGio 6 (đã chốt), 7 (không chốt -> được giải phóng)
+-- Yêu cầu 3 (CSDL26101 - DaChot): MaKhungGio 6 (đã chốt), 7 (không chốt -> được giải phóng)
 (3, '2026-12-16', 1, 4, 1),
 (3, '2026-12-16', 7, 10, 0),
 
--- Yêu cầu 4 (PTTK_HK1_26 - TuChoi): MaKhungGio 8
+-- Yêu cầu 4 (PTTK26101 - TuChoi): MaKhungGio 8
 (4, '2026-12-15', 1, 4, 0),
 
--- Yêu cầu 5 (LTWEB_HK1_26 - DaHuy): MaKhungGio 9 (Tối 12-14 -> đã giải phóng)
+-- Yêu cầu 5 (LTW26101 - DaHuy): MaKhungGio 9 (Tối 12-14 -> đã giải phóng)
 (5, '2026-12-14', 12, 14, 0);
 GO
 
 -- Dữ liệu bình chọn mẫu:
--- Yêu cầu 1: Khung 2 (18/12) có 3 vote, Khung 1 (17/12) có 2 vote, Khung 3 (19/12) có 1 vote (SV04 chưa vote để test)
+-- Yêu cầu 1: Khung 2 (18/12) có 3 vote, Khung 1 (17/12) có 2 vote, Khung 3 (19/12) có 1 vote (0024410004 chưa vote để test)
 INSERT INTO dbo.BinhChon (MaKhungGio, MaSinhVien) VALUES
-(1, 'SV01'),
-(1, 'SV02'),
-(2, 'SV01'),
-(2, 'SV02'),
-(2, 'SV03'),
-(3, 'SV03'),
+(1, '0024410001'),
+(1, '0024410002'),
+(2, '0024410001'),
+(2, '0024410002'),
+(2, '0024410003'),
+(3, '0024410003'),
 -- Yêu cầu 3 (đã chốt ở Khung 6)
-(6, 'SV03'),
-(6, 'SV04'),
-(6, 'SV06'),
-(7, 'SV04');
+(6, '0024410003'),
+(6, '0024410004'),
+(6, '0024410006'),
+(7, '0024410004');
 GO
 
 -- Thông báo mẫu cho Sinh viên đã tham gia lớp
 INSERT INTO dbo.ThongBao (MaNguoiNhan, MaYeuCau, NoiDung, DaDoc) VALUES
-('SV01', 1, N'Lớp Lập trình Web ASPX (LTWEB_HK1_26) vừa mở bảng chọn lịch học bù. Phòng dự kiến: B1.204.', 1),
-('SV02', 1, N'Lớp Lập trình Web ASPX (LTWEB_HK1_26) vừa mở bảng chọn lịch học bù. Phòng dự kiến: B1.204.', 1),
-('SV03', 1, N'Lớp Lập trình Web ASPX (LTWEB_HK1_26) vừa mở bảng chọn lịch học bù. Phòng dự kiến: B1.204.', 0),
-('SV04', 1, N'Lớp Lập trình Web ASPX (LTWEB_HK1_26) vừa mở bảng chọn lịch học bù. Phòng dự kiến: B1.204.', 0),
-('SV03', 3, N'Lớp Hệ quản trị Cơ sở dữ liệu (CSDL_HK1_26) đã chốt lịch học bù: ngày 16/12/2026, tiết 1-4, phòng C2.105.', 0),
-('SV04', 3, N'Lớp Hệ quản trị Cơ sở dữ liệu (CSDL_HK1_26) đã chốt lịch học bù: ngày 16/12/2026, tiết 1-4, phòng C2.105.', 0),
-('SV06', 3, N'Lớp Hệ quản trị Cơ sở dữ liệu (CSDL_HK1_26) đã chốt lịch học bù: ngày 16/12/2026, tiết 1-4, phòng C2.105.', 0);
+('0024410001', 1, N'Lớp Lập trình Web ASPX (LTW26101) vừa mở bảng chọn lịch học bù. Phòng dự kiến: B1.204.', 1),
+('0024410002', 1, N'Lớp Lập trình Web ASPX (LTW26101) vừa mở bảng chọn lịch học bù. Phòng dự kiến: B1.204.', 1),
+('0024410003', 1, N'Lớp Lập trình Web ASPX (LTW26101) vừa mở bảng chọn lịch học bù. Phòng dự kiến: B1.204.', 0),
+('0024410004', 1, N'Lớp Lập trình Web ASPX (LTW26101) vừa mở bảng chọn lịch học bù. Phòng dự kiến: B1.204.', 0),
+('0024410003', 3, N'Lớp Hệ quản trị Cơ sở dữ liệu (CSDL26101) đã chốt lịch học bù: ngày 16/12/2026, tiết 1-4, phòng C2.105.', 0),
+('0024410004', 3, N'Lớp Hệ quản trị Cơ sở dữ liệu (CSDL26101) đã chốt lịch học bù: ngày 16/12/2026, tiết 1-4, phòng C2.105.', 0),
+('0024410006', 3, N'Lớp Hệ quản trị Cơ sở dữ liệu (CSDL26101) đã chốt lịch học bù: ngày 16/12/2026, tiết 1-4, phòng C2.105.', 0);
 GO
 
 -- Kiểm tra nhanh kết quả thống kê bình chọn của Yêu cầu #1

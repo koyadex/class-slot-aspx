@@ -27,6 +27,13 @@ namespace ClassSlot {
         protected global::System.Web.UI.WebControls.ContentPlaceHolder MainContent;
         protected global::System.Web.UI.WebControls.HiddenField hfAvatarValue;
         protected global::System.Web.UI.WebControls.Button btnSaveAvatar;
+        protected global::System.Web.UI.WebControls.Panel pnlPasswordMsg;
+        protected global::System.Web.UI.WebControls.Label lblPasswordMsg;
+        protected global::System.Web.UI.WebControls.TextBox txtCurrentPassword;
+        protected global::System.Web.UI.WebControls.TextBox txtNewPassword;
+        protected global::System.Web.UI.WebControls.TextBox txtConfirmPassword;
+        protected global::System.Web.UI.WebControls.HiddenField hfReopenPasswordModal;
+        protected global::System.Web.UI.WebControls.Button btnChangePassword;
         protected global::System.Web.UI.WebControls.ContentPlaceHolder ScriptsContent;
     }
 }

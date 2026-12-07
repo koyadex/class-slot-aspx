@@ -29,7 +29,7 @@
                 <div class="card-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Mã lớp môn học <span class="text-danger">*</span></label>
-                        <asp:TextBox ID="txtMaLopMH" runat="server" CssClass="form-control" MaxLength="30" placeholder="Ví dụ: LTWEB_HK1_26" />
+                        <asp:TextBox ID="txtMaLopMH" runat="server" CssClass="form-control" MaxLength="30" placeholder="Ví dụ: LTW26101 (Viết tắt + Năm + HK + STT)" />
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Tên môn học <span class="text-danger">*</span></label>
@@ -137,7 +137,7 @@
                         <div class="row g-2 align-items-end">
                             <div class="col-md-8">
                                 <label for="txtInviteKeyword" class="form-label small fw-semibold">Nhập Mã sinh viên hoặc Tên đăng nhập</label>
-                                <asp:TextBox ID="txtInviteKeyword" runat="server" CssClass="form-control" placeholder="Ví dụ: SV06 hoặc sv06" />
+                                <asp:TextBox ID="txtInviteKeyword" runat="server" CssClass="form-control" placeholder="Ví dụ: 0024410006 hoặc sv01" />
                             </div>
                             <div class="col-md-4 d-grid">
                                 <asp:Button ID="btnInviteStudent" runat="server" Text="+ Mời vào lớp" CssClass="btn btn-success fw-semibold" OnClick="btnInviteStudent_Click" />
@@ -178,7 +178,7 @@
                                             <div class="fw-semibold"><%# Server.HtmlEncode(Convert.ToString(Eval("HoTen"))) %></div>
                                             <div class="small text-muted">
                                                 <code><%# Server.HtmlEncode(Convert.ToString(Eval("MaSinhVien"))) %></code>
-                                                &bull; <%# Server.HtmlEncode(Convert.ToString(Eval("LopHanhChinh"))) %>
+                                                <%# string.IsNullOrEmpty(Convert.ToString(Eval("Email"))) ? "" : " &bull; " + Server.HtmlEncode(Convert.ToString(Eval("Email"))) %>
                                             </div>
                                         </ItemTemplate>
                                     </asp:TemplateField>

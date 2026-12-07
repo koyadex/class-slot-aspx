@@ -180,6 +180,10 @@
                                     <i class="bi bi-person-circle text-primary"></i>
                                     <span>Đổi ảnh đại diện</span>
                                 </button>
+                                <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" data-bs-toggle="modal" data-bs-target="#passwordModal">
+                                    <i class="bi bi-key text-primary"></i>
+                                    <span>Đổi mật khẩu</span>
+                                </button>
                                 <div class="dropdown-divider my-1"></div>
                                 <asp:LinkButton ID="btnLogout" runat="server"
                                     CssClass="dropdown-item d-flex align-items-center gap-2 py-2 text-danger"
@@ -278,6 +282,42 @@
                             <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
                             <asp:Button ID="btnSaveAvatar" runat="server" Text="Lưu ảnh đại diện" CssClass="btn btn-primary fw-semibold" OnClick="btnSaveAvatar_Click" CausesValidation="false" />
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <%-- Modal đổi mật khẩu dùng chung cho cả 3 vai trò --%>
+        <div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="passwordModalLabel">
+                            <i class="bi bi-shield-lock text-primary me-2"></i>Đổi mật khẩu tài khoản
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <asp:Panel ID="pnlPasswordMsg" runat="server" Visible="false" CssClass="alert py-2 small">
+                            <asp:Label ID="lblPasswordMsg" runat="server" />
+                        </asp:Panel>
+                        <div class="mb-3">
+                            <label for="txtCurrentPassword" class="form-label small fw-semibold">Mật khẩu hiện tại <span class="text-danger">*</span></label>
+                            <asp:TextBox ID="txtCurrentPassword" runat="server" CssClass="form-control" TextMode="Password" autocomplete="current-password" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="txtNewPassword" class="form-label small fw-semibold">Mật khẩu mới <span class="text-danger">*</span></label>
+                            <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" TextMode="Password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" />
+                        </div>
+                        <div class="mb-1">
+                            <label for="txtConfirmPassword" class="form-label small fw-semibold">Xác nhận mật khẩu mới <span class="text-danger">*</span></label>
+                            <asp:TextBox ID="txtConfirmPassword" runat="server" CssClass="form-control" TextMode="Password" autocomplete="new-password" />
+                        </div>
+                        <asp:HiddenField ID="hfReopenPasswordModal" runat="server" Value="0" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                        <asp:Button ID="btnChangePassword" runat="server" Text="Cập nhật mật khẩu" CssClass="btn btn-primary fw-semibold" OnClick="btnChangePassword_Click" CausesValidation="false" />
                     </div>
                 </div>
             </div>
@@ -417,6 +457,14 @@
                 modalEl.addEventListener('show.bs.modal', initFromHidden);
             }
             initFromHidden();
+
+            // Tự mở lại modal Đổi mật khẩu sau PostBack nếu có thông báo kết quả/lỗi
+            var hfReopenPwd = document.getElementById('<%= hfReopenPasswordModal.ClientID %>');
+            var pwdModalEl = document.getElementById('passwordModal');
+            if (hfReopenPwd && hfReopenPwd.value === '1' && pwdModalEl && window.bootstrap) {
+                hfReopenPwd.value = '0';
+                new bootstrap.Modal(pwdModalEl).show();
+            }
         })();
     </script>
     <asp:ContentPlaceHolder ID="ScriptsContent" runat="server" />

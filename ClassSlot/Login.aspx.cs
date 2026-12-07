@@ -35,7 +35,6 @@ namespace ClassSlot
                 Session["HoTen"] = user.FullName;
                 Session["VaiTro"] = user.Role;
                 Session["Email"] = user.Email;
-                Session["LopHanhChinh"] = user.AdminClass;
                 Session["Avatar"] = user.Avatar;
 
                 RedirectAfterLogin();

@@ -87,6 +87,37 @@ namespace ClassSlot
             }
         }
 
+        protected void btnChangePassword_Click(object sender, EventArgs e)
+        {
+            string userId = Convert.ToString(Session["MaND"]);
+            if (string.IsNullOrEmpty(userId)) return;
+
+            string error;
+            bool ok = AuthBLL.ChangePassword(
+                userId,
+                txtCurrentPassword.Text,
+                txtNewPassword.Text,
+                txtConfirmPassword.Text,
+                out error);
+
+            pnlPasswordMsg.Visible = true;
+            hfReopenPasswordModal.Value = "1";
+
+            if (ok)
+            {
+                pnlPasswordMsg.CssClass = "alert alert-success py-2 small";
+                lblPasswordMsg.Text = "Đổi mật khẩu thành công!";
+                txtCurrentPassword.Text = string.Empty;
+                txtNewPassword.Text = string.Empty;
+                txtConfirmPassword.Text = string.Empty;
+            }
+            else
+            {
+                pnlPasswordMsg.CssClass = "alert alert-danger py-2 small";
+                lblPasswordMsg.Text = Server.HtmlEncode(error);
+            }
+        }
+
         // Tô sáng mục menu đang mở trên sidebar
         protected string GetNavLinkClass(string pageFileName)
         {

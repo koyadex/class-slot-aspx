@@ -11,7 +11,6 @@ namespace ClassSlot.BLL
         public string FullName { get; set; }
         public string Email { get; set; }
         public string Role { get; set; }
-        public string AdminClass { get; set; }
         public string Avatar { get; set; }
     }
 
@@ -41,7 +40,7 @@ namespace ClassSlot.BLL
             }
 
             string sql = @"
-                SELECT MaND, TenDangNhap, MatKhau, HoTen, Email, VaiTro, LopHanhChinh, TrangThai, Avatar
+                SELECT MaND, TenDangNhap, MatKhau, HoTen, Email, VaiTro, TrangThai, Avatar
                 FROM dbo.NguoiDung
                 WHERE TenDangNhap = @TenDangNhap;";
 
@@ -74,9 +73,64 @@ namespace ClassSlot.BLL
                 FullName = Convert.ToString(row["HoTen"]),
                 Email = Convert.ToString(row["Email"]),
                 Role = Convert.ToString(row["VaiTro"]),
-                AdminClass = Convert.ToString(row["LopHanhChinh"]),
                 Avatar = row["Avatar"] == DBNull.Value ? string.Empty : Convert.ToString(row["Avatar"])
             };
+            return true;
+        }
+
+        // Cho phép người dùng tự đổi mật khẩu sau khi xác thực mật khẩu hiện tại (SHA-256)
+        public static bool ChangePassword(string userId, string currentPassword, string newPassword, string confirmPassword, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                errorMessage = "Phiên đăng nhập không hợp lệ.";
+                return false;
+            }
+            if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) || string.IsNullOrEmpty(confirmPassword))
+            {
+                errorMessage = "Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu.";
+                return false;
+            }
+            if (newPassword.Length < 6)
+            {
+                errorMessage = "Mật khẩu mới phải có ít nhất 6 ký tự.";
+                return false;
+            }
+            if (!string.Equals(newPassword, confirmPassword, StringComparison.Ordinal))
+            {
+                errorMessage = "Xác nhận mật khẩu mới không khớp.";
+                return false;
+            }
+            if (string.Equals(currentPassword, newPassword, StringComparison.Ordinal))
+            {
+                errorMessage = "Mật khẩu mới phải khác mật khẩu hiện tại.";
+                return false;
+            }
+
+            object storedHashObj = DbHelper.ExecuteScalar(
+                "SELECT MatKhau FROM dbo.NguoiDung WHERE MaND = @MaND AND TrangThai = 1;",
+                DbHelper.Param("@MaND", userId));
+
+            if (storedHashObj == null || storedHashObj == DBNull.Value)
+            {
+                errorMessage = "Không tìm thấy tài khoản hoặc tài khoản đang bị khóa.";
+                return false;
+            }
+
+            if (!PasswordHelper.VerifyPassword(currentPassword, Convert.ToString(storedHashObj)))
+            {
+                errorMessage = "Mật khẩu hiện tại không chính xác.";
+                return false;
+            }
+
+            string newHash = PasswordHelper.HashPassword(newPassword);
+            DbHelper.ExecuteNonQuery(
+                "UPDATE dbo.NguoiDung SET MatKhau = @MatKhau WHERE MaND = @MaND;",
+                DbHelper.Param("@MatKhau", newHash),
+                DbHelper.Param("@MaND", userId));
+
             return true;
         }
 

@@ -194,7 +194,7 @@ namespace ClassSlot.BLL
             }
 
             const string sql = @"
-                SELECT tv.MaLopMH, tv.MaSinhVien, nd.TenDangNhap, nd.HoTen, nd.Email, nd.LopHanhChinh,
+                SELECT tv.MaLopMH, tv.MaSinhVien, nd.TenDangNhap, nd.HoTen, nd.Email,
                        tv.NguonThamGia, tv.TrangThai, tv.NgayCapNhat
                 FROM dbo.ThanhVienLop tv
                 INNER JOIN dbo.NguoiDung nd ON tv.MaSinhVien = nd.MaND
