@@ -209,26 +209,6 @@ namespace ClassSlot.BLL
                 DbHelper.Param("@TrangThai", statusFilter ?? string.Empty));
         }
 
-        // Lấy danh sách sinh viên đang hoạt động chưa ở trạng thái DaThamGia của lớp để mời nhanh
-        public static DataTable GetAvailableStudentsToInvite(string classId)
-        {
-            const string sql = @"
-                SELECT nd.MaND,
-                       nd.MaND + ' - ' + nd.HoTen + ISNULL(' (' + nd.LopHanhChinh + ')', '') AS HienThi
-                FROM dbo.NguoiDung nd
-                WHERE nd.VaiTro = 'SinhVien'
-                  AND nd.TrangThai = 1
-                  AND NOT EXISTS (
-                      SELECT 1 FROM dbo.ThanhVienLop tv
-                      WHERE tv.MaLopMH = @MaLopMH
-                        AND tv.MaSinhVien = nd.MaND
-                        AND tv.TrangThai = 'DaThamGia'
-                  )
-                ORDER BY nd.MaND ASC;";
-
-            return DbHelper.ExecuteQuery(sql, DbHelper.Param("@MaLopMH", classId));
-        }
-
         // Mời sinh viên vào lớp (GV_Moi -> DaThamGia); tự động UPDATE nếu đã có bản ghi ChoDuyet/TuChoi để tránh trùng PK
         public static bool InviteStudent(string classId, string lecturerId, string studentIdOrUsername, out string errorMessage)
         {

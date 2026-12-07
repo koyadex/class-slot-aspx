@@ -71,24 +71,7 @@ namespace ClassSlot
             pnlNoSelectedClass.Visible = false;
             pnlMemberSection.Visible = true;
 
-            BindAvailableStudents();
             BindMembers();
-        }
-
-        private void BindAvailableStudents()
-        {
-            ddlAvailableStudents.Items.Clear();
-            ddlAvailableStudents.Items.Add(new ListItem("-- Chọn sinh viên --", ""));
-
-            if (string.IsNullOrEmpty(SelectedClassId)) return;
-
-            DataTable dt = LecturerBLL.GetAvailableStudentsToInvite(SelectedClassId);
-            foreach (DataRow row in dt.Rows)
-            {
-                ddlAvailableStudents.Items.Add(new ListItem(
-                    Convert.ToString(row["HienThi"]),
-                    Convert.ToString(row["MaND"])));
-            }
         }
 
         private void BindMembers()
@@ -234,16 +217,13 @@ namespace ClassSlot
                 return;
             }
 
-            string target = !string.IsNullOrWhiteSpace(txtInviteKeyword.Text)
-                ? txtInviteKeyword.Text.Trim()
-                : ddlAvailableStudents.SelectedValue;
+            string target = txtInviteKeyword.Text.Trim();
 
             string error;
             if (LecturerBLL.InviteStudent(SelectedClassId, CurrentUserId, target, out error))
             {
                 txtInviteKeyword.Text = string.Empty;
                 BindClasses();
-                BindAvailableStudents();
                 BindMembers();
                 ShowMessage(pnlMessage, lblMessage, "Đã mời sinh viên vào lớp thành công.", true);
             }
@@ -269,7 +249,6 @@ namespace ClassSlot
                 if (LecturerBLL.UpdateJoinRequestStatus(SelectedClassId, CurrentUserId, studentId, "DaThamGia", out error))
                 {
                     BindClasses();
-                    BindAvailableStudents();
                     BindMembers();
                     ShowMessage(pnlMessage, lblMessage, "Đã duyệt sinh viên tham gia lớp.", true);
                 }
@@ -283,7 +262,6 @@ namespace ClassSlot
                 if (LecturerBLL.UpdateJoinRequestStatus(SelectedClassId, CurrentUserId, studentId, "TuChoi", out error))
                 {
                     BindClasses();
-                    BindAvailableStudents();
                     BindMembers();
                     ShowMessage(pnlMessage, lblMessage, "Đã từ chối yêu cầu tham gia lớp.", true);
                 }
@@ -297,7 +275,6 @@ namespace ClassSlot
                 if (LecturerBLL.RemoveStudentFromClass(SelectedClassId, CurrentUserId, studentId, out error))
                 {
                     BindClasses();
-                    BindAvailableStudents();
                     BindMembers();
                     ShowMessage(pnlMessage, lblMessage, "Đã gỡ sinh viên khỏi lớp môn học.", true);
                 }

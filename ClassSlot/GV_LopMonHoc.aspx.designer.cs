@@ -20,7 +20,6 @@ namespace ClassSlot {
         protected global::System.Web.UI.WebControls.Panel pnlNoSelectedClass;
         protected global::System.Web.UI.WebControls.Panel pnlMemberSection;
         protected global::System.Web.UI.WebControls.Label lblSelectedClassTitle;
-        protected global::System.Web.UI.WebControls.DropDownList ddlAvailableStudents;
         protected global::System.Web.UI.WebControls.TextBox txtInviteKeyword;
         protected global::System.Web.UI.WebControls.Button btnInviteStudent;
         protected global::System.Web.UI.WebControls.DropDownList ddlMemberStatusFilter;

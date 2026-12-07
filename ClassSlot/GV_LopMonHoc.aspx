@@ -135,20 +135,16 @@
                     </div>
                     <div class="card-body">
                         <div class="row g-2 align-items-end">
-                            <div class="col-md-5">
-                                <label class="form-label small fw-semibold">Chọn từ danh sách SV chưa vào lớp</label>
-                                <asp:DropDownList ID="ddlAvailableStudents" runat="server" CssClass="form-select" />
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-semibold">Hoặc nhập Mã SV / Username</label>
+                            <div class="col-md-8">
+                                <label for="txtInviteKeyword" class="form-label small fw-semibold">Nhập Mã sinh viên hoặc Tên đăng nhập</label>
                                 <asp:TextBox ID="txtInviteKeyword" runat="server" CssClass="form-control" placeholder="Ví dụ: SV06 hoặc sv06" />
                             </div>
-                            <div class="col-md-3 d-grid">
+                            <div class="col-md-4 d-grid">
                                 <asp:Button ID="btnInviteStudent" runat="server" Text="+ Mời vào lớp" CssClass="btn btn-success fw-semibold" OnClick="btnInviteStudent_Click" />
                             </div>
                         </div>
                         <div class="form-text mt-2">
-                            Sinh viên được giảng viên mời sẽ vào lớp ngay (<code>GV_Moi</code> &rarr; <code>DaThamGia</code>).
+                            Sinh viên được giảng viên mời sẽ vào lớp ngay (<code>GV_Moi</code> &rarr; <code>DaThamGia</code>). Yêu cầu sinh viên tự xin vào lớp hiển thị ở bảng bên dưới để bạn duyệt.
                         </div>
                     </div>
                 </div>
