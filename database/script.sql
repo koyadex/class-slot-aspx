@@ -39,6 +39,7 @@ CREATE TABLE dbo.NguoiDung (
     Email        VARCHAR(100)  NULL,
     VaiTro       VARCHAR(20)   NOT NULL CHECK (VaiTro IN ('Admin', 'GiangVien', 'SinhVien')),
     LopHanhChinh NVARCHAR(20)  NULL, -- Chỉ dùng cho Sinh viên (hỗ trợ tiếng Việt, vd: ĐHCNTT22A)
+    Avatar       NVARCHAR(MAX) NULL, -- Lưu cấu hình avatar (preset:color|icon hoặc data:image/... đã nén nhỏ)
     TrangThai    BIT           NOT NULL DEFAULT 1, -- 1: Đang hoạt động, 0: Đã khóa (tránh lỗi FK khi xóa)
     NgayTao      DATETIME      NOT NULL DEFAULT GETDATE()
 );

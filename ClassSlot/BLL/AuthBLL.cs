@@ -12,6 +12,7 @@ namespace ClassSlot.BLL
         public string Email { get; set; }
         public string Role { get; set; }
         public string AdminClass { get; set; }
+        public string Avatar { get; set; }
     }
 
     public class DashboardMetrics
@@ -40,7 +41,7 @@ namespace ClassSlot.BLL
             }
 
             string sql = @"
-                SELECT MaND, TenDangNhap, MatKhau, HoTen, Email, VaiTro, LopHanhChinh, TrangThai
+                SELECT MaND, TenDangNhap, MatKhau, HoTen, Email, VaiTro, LopHanhChinh, TrangThai, Avatar
                 FROM dbo.NguoiDung
                 WHERE TenDangNhap = @TenDangNhap;";
 
@@ -73,9 +74,64 @@ namespace ClassSlot.BLL
                 FullName = Convert.ToString(row["HoTen"]),
                 Email = Convert.ToString(row["Email"]),
                 Role = Convert.ToString(row["VaiTro"]),
-                AdminClass = Convert.ToString(row["LopHanhChinh"])
+                AdminClass = Convert.ToString(row["LopHanhChinh"]),
+                Avatar = row["Avatar"] == DBNull.Value ? string.Empty : Convert.ToString(row["Avatar"])
             };
             return true;
+        }
+
+        // Lưu tùy chỉnh avatar (preset màu/biểu tượng hoặc ảnh đã nén dạng data URL <= 65KB)
+        public static bool UpdateAvatar(string userId, string avatarValue, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                errorMessage = "Phiên đăng nhập không hợp lệ.";
+                return false;
+            }
+
+            avatarValue = (avatarValue ?? string.Empty).Trim();
+            if (avatarValue.Length > 65000)
+            {
+                errorMessage = "Dung lượng ảnh đại diện sau khi nén vẫn vượt quá giới hạn cho phép.";
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(avatarValue))
+            {
+                bool validPreset = avatarValue.StartsWith("preset:", StringComparison.Ordinal);
+                bool validDataUrl = avatarValue.StartsWith("data:image/jpeg;base64,", StringComparison.Ordinal)
+                    || avatarValue.StartsWith("data:image/png;base64,", StringComparison.Ordinal)
+                    || avatarValue.StartsWith("data:image/webp;base64,", StringComparison.Ordinal);
+
+                if (!validPreset && !validDataUrl)
+                {
+                    errorMessage = "Định dạng ảnh đại diện không hợp lệ.";
+                    return false;
+                }
+            }
+
+            // Đảm bảo tương thích nếu CSDL local chưa chạy lại script mới nhất
+            DbHelper.ExecuteNonQuery(@"
+                IF COL_LENGTH('dbo.NguoiDung', 'Avatar') IS NULL
+                    ALTER TABLE dbo.NguoiDung ADD Avatar NVARCHAR(MAX) NULL;
+                UPDATE dbo.NguoiDung SET Avatar = @Avatar WHERE MaND = @MaND;",
+                DbHelper.Param("@Avatar", string.IsNullOrEmpty(avatarValue) ? null : avatarValue),
+                DbHelper.Param("@MaND", userId));
+
+            return true;
+        }
+
+        public static string GetAvatar(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId)) return string.Empty;
+            object val = DbHelper.ExecuteScalar(@"
+                IF COL_LENGTH('dbo.NguoiDung', 'Avatar') IS NOT NULL
+                    SELECT Avatar FROM dbo.NguoiDung WHERE MaND = @MaND
+                ELSE
+                    SELECT NULL;",
+                DbHelper.Param("@MaND", userId));
+            return val == null || val == DBNull.Value ? string.Empty : Convert.ToString(val);
         }
 
         public static DashboardMetrics GetDashboardMetrics(string userId, string role)
