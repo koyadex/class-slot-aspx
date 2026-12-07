@@ -10,6 +10,7 @@ class-slot-aspx/
 ├── database/
 │   └── script.sql             # 7-table 3NF schema, constraints, indexes & sample data
 ├── docs/
+│   ├── TEAM_GUIDE.md              # Consolidated spec, setup guide & team work breakdown
 │   ├── dacta_website_xeplichhocbu.md
 │   └── phancong_congviec_nhom.md
 └── ClassSlot/                 # ASP.NET WebForm Web Application (.NET Framework 4.8)
