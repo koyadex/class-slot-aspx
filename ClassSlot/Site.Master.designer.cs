@@ -13,6 +13,7 @@ namespace ClassSlot {
         protected global::System.Web.UI.WebControls.PlaceHolder phAdminMenu;
         protected global::System.Web.UI.WebControls.PlaceHolder phLecturerMenu;
         protected global::System.Web.UI.WebControls.PlaceHolder phStudentMenu;
+        protected global::System.Web.UI.WebControls.Label lblAvatarInitial;
         protected global::System.Web.UI.WebControls.Label lblHoTen;
         protected global::System.Web.UI.WebControls.Label lblVaiTro;
         protected global::System.Web.UI.WebControls.LinkButton btnLogout;
