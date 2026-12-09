@@ -82,6 +82,7 @@ namespace ClassSlot
                     txtHoTen.Text,
                     txtEmail.Text,
                     ddlVaiTro.SelectedValue,
+                    CurrentUserId,
                     out error);
 
                 if (!ok)

@@ -106,7 +106,7 @@ namespace ClassSlot.BLL
             return true;
         }
 
-        public static bool UpdateUser(string userId, string username, string fullName, string email, string role, out string errorMessage)
+        public static bool UpdateUser(string userId, string username, string fullName, string email, string role, string currentAdminId, out string errorMessage)
         {
             errorMessage = string.Empty;
             userId = (userId ?? string.Empty).Trim();
@@ -118,6 +118,12 @@ namespace ClassSlot.BLL
             if (string.IsNullOrEmpty(userId))
             {
                 errorMessage = "Không xác định được mã người dùng cần cập nhật.";
+                return false;
+            }
+            if (string.Equals(userId, currentAdminId, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(role, "Admin", StringComparison.Ordinal))
+            {
+                errorMessage = "Không thể tự thay đổi vai trò của tài khoản Admin đang đăng nhập.";
                 return false;
             }
             if (string.IsNullOrEmpty(username) || username.Length > 50)

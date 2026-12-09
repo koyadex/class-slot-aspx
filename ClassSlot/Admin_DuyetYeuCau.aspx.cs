@@ -24,6 +24,13 @@ namespace ClassSlot
             if (!IsPostBack)
             {
                 BindRequests();
+
+                // Nếu đi từ Dashboard hoặc Thông báo kèm ?id=<MaYeuCau> thì tự mở chi tiết yêu cầu đó
+                int queryId;
+                if (int.TryParse(Request.QueryString["id"], out queryId) && queryId > 0)
+                {
+                    BindRequestDetail(queryId);
+                }
             }
         }
 
