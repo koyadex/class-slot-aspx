@@ -6,5 +6,18 @@
 
 namespace ClassSlot {
     public partial class Admin_ThongKe {
+        protected global::System.Web.UI.WebControls.DropDownList ddlFilterYear;
+        protected global::System.Web.UI.WebControls.DropDownList ddlFilterSemester;
+        protected global::System.Web.UI.WebControls.Button btnRefresh;
+        protected global::System.Web.UI.WebControls.Label lblTongDot;
+        protected global::System.Web.UI.WebControls.Label lblChoDuyet;
+        protected global::System.Web.UI.WebControls.Label lblDangMo;
+        protected global::System.Web.UI.WebControls.Label lblDaChot;
+        protected global::System.Web.UI.WebControls.Label lblTuChoi;
+        protected global::System.Web.UI.WebControls.Label lblDaHuy;
+        protected global::System.Web.UI.WebControls.Panel pnlNoLecturerStats;
+        protected global::System.Web.UI.WebControls.GridView gvByLecturer;
+        protected global::System.Web.UI.WebControls.Panel pnlNoSemesterStats;
+        protected global::System.Web.UI.WebControls.GridView gvBySemester;
     }
 }

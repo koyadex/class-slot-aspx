@@ -6,5 +6,28 @@
 
 namespace ClassSlot {
     public partial class Admin_NguoiDung {
+        protected global::System.Web.UI.WebControls.Panel pnlMessage;
+        protected global::System.Web.UI.WebControls.Label lblMessage;
+        protected global::System.Web.UI.WebControls.Label lblFormTitle;
+        protected global::System.Web.UI.WebControls.Button btnCancelEdit;
+        protected global::System.Web.UI.WebControls.TextBox txtMaND;
+        protected global::System.Web.UI.WebControls.TextBox txtTenDangNhap;
+        protected global::System.Web.UI.WebControls.Panel pnlPasswordCreate;
+        protected global::System.Web.UI.WebControls.TextBox txtMatKhau;
+        protected global::System.Web.UI.WebControls.TextBox txtHoTen;
+        protected global::System.Web.UI.WebControls.TextBox txtEmail;
+        protected global::System.Web.UI.WebControls.DropDownList ddlVaiTro;
+        protected global::System.Web.UI.WebControls.Button btnSaveUser;
+        protected global::System.Web.UI.WebControls.Panel pnlResetPassword;
+        protected global::System.Web.UI.WebControls.Label lblResetTarget;
+        protected global::System.Web.UI.WebControls.TextBox txtNewPassword;
+        protected global::System.Web.UI.WebControls.Button btnConfirmReset;
+        protected global::System.Web.UI.WebControls.Button btnCancelReset;
+        protected global::System.Web.UI.WebControls.DropDownList ddlFilterRole;
+        protected global::System.Web.UI.WebControls.TextBox txtKeyword;
+        protected global::System.Web.UI.WebControls.Button btnSearch;
+        protected global::System.Web.UI.WebControls.Button btnResetFilter;
+        protected global::System.Web.UI.WebControls.Panel pnlNoUsers;
+        protected global::System.Web.UI.WebControls.GridView gvUsers;
     }
 }

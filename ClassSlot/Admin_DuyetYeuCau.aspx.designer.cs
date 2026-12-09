@@ -6,5 +6,27 @@
 
 namespace ClassSlot {
     public partial class Admin_DuyetYeuCau {
+        protected global::System.Web.UI.WebControls.Panel pnlMessage;
+        protected global::System.Web.UI.WebControls.Label lblMessage;
+        protected global::System.Web.UI.WebControls.DropDownList ddlFilterStatus;
+        protected global::System.Web.UI.WebControls.Button btnRefresh;
+        protected global::System.Web.UI.WebControls.Panel pnlNoRequests;
+        protected global::System.Web.UI.WebControls.GridView gvRequests;
+        protected global::System.Web.UI.WebControls.Panel pnlDetail;
+        protected global::System.Web.UI.WebControls.Label lblDetailId;
+        protected global::System.Web.UI.WebControls.Label lblDetailTitle;
+        protected global::System.Web.UI.WebControls.Literal litDetailStatus;
+        protected global::System.Web.UI.WebControls.Label lblDetailClass;
+        protected global::System.Web.UI.WebControls.Label lblDetailLecturer;
+        protected global::System.Web.UI.WebControls.Label lblDetailReason;
+        protected global::System.Web.UI.WebControls.Label lblDetailApprovalInfo;
+        protected global::System.Web.UI.WebControls.Panel pnlRejectReasonView;
+        protected global::System.Web.UI.WebControls.Label lblDetailRejectReason;
+        protected global::System.Web.UI.WebControls.GridView gvSlots;
+        protected global::System.Web.UI.WebControls.Panel pnlActionForms;
+        protected global::System.Web.UI.WebControls.TextBox txtPhongHoc;
+        protected global::System.Web.UI.WebControls.Button btnApprove;
+        protected global::System.Web.UI.WebControls.TextBox txtLyDoTuChoi;
+        protected global::System.Web.UI.WebControls.Button btnReject;
     }
 }
