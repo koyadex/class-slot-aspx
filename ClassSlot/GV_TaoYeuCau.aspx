@@ -159,7 +159,7 @@
                 </div>
 
                 <div class="form-text mt-2">
-                    Mẹo: Click hoặc nhấn giữ chuột kéo chọn nhiều tiết liên tiếp trong cùng một ngày. Hệ thống tự động gom các tiết liền kề và <strong>tách riêng theo buổi</strong> (Sáng 1-6 | Chiều 7-11 | Tối 12-16). Các tiết có dấu <code>*</code> (tiết 6, 15, 16) là tiết phát sinh khi cần thiết.
+                    <strong>Lưu ý nghiệp vụ:</strong> Mỗi cụm tiết liền kề bạn tô trong cùng một buổi sẽ trở thành <strong>1 phương án buổi dạy bù liên tiếp</strong> (ví dụ: Tiết 1–4 buổi Sáng) để sinh viên bình chọn tham gia trọn buổi. Hệ thống tự động <strong>tách riêng theo buổi</strong> (Sáng 1-6 | Chiều 7-11 | Tối 12-16). Click hoặc nhấn giữ chuột kéo chọn nhiều tiết; các tiết có dấu <code>*</code> (tiết 6, 15, 16) là tiết phát sinh khi cần thiết.
                 </div>
             </div>
         </div>

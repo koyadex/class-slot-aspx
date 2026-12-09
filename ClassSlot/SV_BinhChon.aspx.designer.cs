@@ -78,6 +78,11 @@ namespace ClassSlot
         protected global::System.Web.UI.WebControls.Label lblMaLop;
 
         /// <summary>
+        /// lblTieuDeDot control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblTieuDeDot;
+
+        /// <summary>
         /// lblGiangVien control.
         /// </summary>
         /// <remarks>
@@ -85,6 +90,11 @@ namespace ClassSlot
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblGiangVien;
+
+        /// <summary>
+        /// lblPhongDuKien control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblPhongDuKien;
 
         /// <summary>
         /// lblLyDo control.

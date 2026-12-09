@@ -3,6 +3,22 @@
 
 <asp:Content ID="TitleC" ContentPlaceHolderID="TitleContent" runat="server">Bình chọn lịch học bù - ClassSlot</asp:Content>
 
+<asp:Content ID="HeadC" ContentPlaceHolderID="HeadContent" runat="server">
+    <style>
+        .poll-checkbox-list td {
+            padding: 0.7rem 0.9rem !important;
+        }
+        .poll-checkbox-list input[type="checkbox"] {
+            margin-right: 0.55rem;
+            cursor: pointer;
+        }
+        .poll-checkbox-list label {
+            cursor: pointer;
+            margin-bottom: 0;
+        }
+    </style>
+</asp:Content>
+
 <asp:Content ID="MainC" ContentPlaceHolderID="MainContent" runat="server">
     <div class="container-fluid py-3">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -30,10 +46,15 @@
                             <asp:Label ID="lblTenLop" runat="server"></asp:Label> 
                             (<asp:Label ID="lblMaLop" runat="server" CssClass="text-primary"></asp:Label>)
                         </h5>
-                        <p class="mb-1 text-muted">
-                            Giảng viên: <asp:Label ID="lblGiangVien" runat="server" CssClass="fw-semibold text-dark"></asp:Label>
+                        <p class="mb-1 fw-semibold text-primary">
+                            <asp:Label ID="lblTieuDeDot" runat="server"></asp:Label>
                         </p>
-                        <p class="mb-0 text-muted">
+                        <p class="mb-1 text-muted small">
+                            Giảng viên: <asp:Label ID="lblGiangVien" runat="server" CssClass="fw-semibold text-dark"></asp:Label>
+                            &nbsp;&bull;&nbsp;
+                            Phòng học dự kiến: <asp:Label ID="lblPhongDuKien" runat="server" CssClass="badge bg-info text-dark"></asp:Label>
+                        </p>
+                        <p class="mb-0 text-muted small">
                             Lý do dạy bù: <asp:Label ID="lblLyDo" runat="server" CssClass="text-dark"></asp:Label>
                         </p>
                     </div>
@@ -91,7 +112,7 @@
                             <p class="text-muted small mb-3">
                                 Bạn có thể chọn một hoặc nhiều khung giờ phù hợp nhất với lịch cá nhân.
                             </p>
-                            <asp:CheckBoxList ID="cblKhungGio" runat="server" CssClass="table table-bordered mb-3">
+                            <asp:CheckBoxList ID="cblKhungGio" runat="server" CssClass="table table-bordered poll-checkbox-list mb-3">
                             </asp:CheckBoxList>
                             <asp:Button ID="btnLuuBinhChon" runat="server" Text="Lưu lựa chọn bình chọn" 
                                 CssClass="btn btn-primary w-100" OnClick="btnLuuBinhChon_Click" />
@@ -99,16 +120,9 @@
                     </div>
                 </asp:Panel>
 
-                <!-- Cột phải: Thống kê xếp hạng trực tiếp -->
+                <!-- Cột phải: Thống kê xếp hạng trực tiếp (ucBangThongKe đã có sẵn khung card bên trong) -->
                 <div id="colThongKe" runat="server" class="col-lg-6">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-header bg-white fw-semibold">
-                            Kết quả thống kê bình chọn trực tiếp
-                        </div>
-                        <div class="card-body">
-                            <uc:ucBangThongKe ID="ucThongKe" runat="server" />
-                        </div>
-                    </div>
+                    <uc:ucBangThongKe ID="ucThongKe" runat="server" />
                 </div>
             </div>
         </asp:Panel>

@@ -77,10 +77,14 @@ namespace ClassSlot
             ViewState["MaLopMH"] = maLop;
 
             pnlThongTinDot.Visible = true;
-            lblTenLop.Text = req["TenLopMH"].ToString();
-            lblMaLop.Text = maLop;
-            lblGiangVien.Text = req["TenGiangVien"].ToString();
-            lblLyDo.Text = req["LyDo"].ToString();
+            lblTenLop.Text = Server.HtmlEncode(Convert.ToString(req["TenLopMH"]));
+            lblMaLop.Text = Server.HtmlEncode(maLop);
+            lblTieuDeDot.Text = Server.HtmlEncode(Convert.ToString(req["TieuDe"]));
+            lblGiangVien.Text = Server.HtmlEncode(Convert.ToString(req["TenGiangVien"]));
+            string phongDuKien = req["PhongHoc"] != DBNull.Value ? Convert.ToString(req["PhongHoc"]).Trim() : string.Empty;
+            lblPhongDuKien.Text = Server.HtmlEncode(string.IsNullOrEmpty(phongDuKien) ? "Đang cập nhật" : phongDuKien);
+            string lyDo = req["LyDo"] != DBNull.Value ? Convert.ToString(req["LyDo"]).Trim() : string.Empty;
+            lblLyDo.Text = Server.HtmlEncode(string.IsNullOrEmpty(lyDo) ? "Không ghi chú" : lyDo);
             litTrangThaiDot.Text = GetStatusBadgeHtml(trangThaiDot);
 
             // TRƯỜNG HỢP 2: Kiểm tra SV đã vào lớp chưa
@@ -135,7 +139,7 @@ namespace ClassSlot
                 {
                     pnlKetQuaChot.Visible = true;
                     pnlKetQuaHuy.Visible = false;
-                    lblPhongHocChot.Text = req["PhongHoc"] != DBNull.Value ? req["PhongHoc"].ToString() : "Đang cập nhật";
+                    lblPhongHocChot.Text = Server.HtmlEncode(string.IsNullOrEmpty(phongDuKien) ? "Đang cập nhật" : phongDuKien);
 
                     foreach (DataRow slot in dtSlots.Rows)
                     {
@@ -144,7 +148,7 @@ namespace ClassSlot
                             DateTime ngayHoc = Convert.ToDateTime(slot["NgayHoc"]);
                             int tietBD = Convert.ToInt32(slot["TietBatDau"]);
                             int tietKT = Convert.ToInt32(slot["TietKetThuc"]);
-                            lblKhungGioChot.Text = string.Format("{0:dd/MM/yyyy} ({1})", ngayHoc, PeriodHelper.FormatPeriodRange(tietBD, tietKT));
+                            lblKhungGioChot.Text = Server.HtmlEncode(string.Format("{0:dd/MM/yyyy} ({1})", ngayHoc, PeriodHelper.FormatPeriodRange(tietBD, tietKT)));
                             break;
                         }
                     }
@@ -182,7 +186,7 @@ namespace ClassSlot
 
         protected void btnLuuBinhChon_Click(object sender, EventArgs e)
         {
-            // Kiểm tra lại trạng thái phòng trường hợp GV vừa chốt lịch trong lúc SV đang mở trang
+            // Kiểm tra lại cả trạng thái đợt và tư cách thành viên lớp phòng trường hợp dữ liệu thay đổi trong lúc mở trang
             DataRow req = _studentBll.GetMakeupRequestDetail(CurrentRequestId);
             if (req == null || req["TrangThai"].ToString() != "DangMo")
             {
@@ -191,12 +195,21 @@ namespace ClassSlot
                 return;
             }
 
+            string maLop = Convert.ToString(req["MaLopMH"]);
+            if (_studentBll.GetStudentClassStatus(maLop, CurrentUserId) != "DaThamGia")
+            {
+                ShowMessage(pnlMessage, lblMessage, "Bạn hiện không phải thành viên chính thức của lớp môn học này.", false);
+                LoadPollPage();
+                return;
+            }
+
             List<int> selectedIds = new List<int>();
             foreach (ListItem item in cblKhungGio.Items)
             {
-                if (item.Selected)
+                int slotId;
+                if (item.Selected && int.TryParse(item.Value, out slotId))
                 {
-                    selectedIds.Add(int.Parse(item.Value));
+                    selectedIds.Add(slotId);
                 }
             }
 

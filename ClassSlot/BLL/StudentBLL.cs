@@ -157,15 +157,20 @@ namespace ClassSlot.BLL
 
                 if (selectedSlotIds != null && selectedSlotIds.Count > 0)
                 {
+                    // Chỉ cho phép chèn các khung giờ thực sự thuộc đợt @MaYeuCau và khử trùng lặp ID
                     string insertSql = @"
-                        INSERT INTO BinhChon (MaKhungGio, MaSinhVien, ThoiGianChon)
-                        VALUES (@MaKhungGio, @MaSV, GETDATE())";
+                        INSERT INTO dbo.BinhChon (MaKhungGio, MaSinhVien, ThoiGianChon)
+                        SELECT kg.MaKhungGio, @MaSV, GETDATE()
+                        FROM dbo.KhungGioDeXuat kg
+                        WHERE kg.MaKhungGio = @MaKhungGio AND kg.MaYeuCau = @MaYeuCau";
 
-                    foreach (int slotId in selectedSlotIds)
+                    HashSet<int> uniqueSlotIds = new HashSet<int>(selectedSlotIds);
+                    foreach (int slotId in uniqueSlotIds)
                     {
                         using (SqlCommand cmdIns = new SqlCommand(insertSql, conn, tx))
                         {
                             cmdIns.Parameters.AddWithValue("@MaKhungGio", slotId);
+                            cmdIns.Parameters.AddWithValue("@MaYeuCau", maYeuCau);
                             cmdIns.Parameters.AddWithValue("@MaSV", maSinhVien);
                             cmdIns.ExecuteNonQuery();
                         }

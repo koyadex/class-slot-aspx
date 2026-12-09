@@ -53,11 +53,11 @@ namespace ClassSlot
             string status = row["TrangThaiThamGia"].ToString();
 
             hfFoundMaLop.Value = maLop;
-            lblSearchMaLop.Text = maLop;
-            lblSearchTenLop.Text = row["TenLopMH"].ToString();
-            lblSearchGV.Text = row["TenGiangVien"].ToString();
-            lblSearchHK.Text = row["HocKy"].ToString();
-            lblSearchNH.Text = row["NamHoc"].ToString();
+            lblSearchMaLop.Text = Server.HtmlEncode(maLop);
+            lblSearchTenLop.Text = Server.HtmlEncode(Convert.ToString(row["TenLopMH"]));
+            lblSearchGV.Text = Server.HtmlEncode(Convert.ToString(row["TenGiangVien"]));
+            lblSearchHK.Text = Server.HtmlEncode(Convert.ToString(row["HocKy"]));
+            lblSearchNH.Text = Server.HtmlEncode(Convert.ToString(row["NamHoc"]));
 
             if (status == "DaThamGia")
             {
