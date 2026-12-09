@@ -1,4 +1,6 @@
 using System;
+using System.Data;
+using ClassSlot.BLL;
 using ClassSlot.Core;
 
 namespace ClassSlot
@@ -7,12 +9,95 @@ namespace ClassSlot
     {
         protected override string[] AllowedRoles
         {
-            get { return new[] { "SinhVien" }; }
+            get { return new string[] { "SinhVien" }; }
         }
+
+        private readonly StudentBLL _studentBll = new StudentBLL();
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            // TODO (TV3): Nạp danh sách lớp của sinh viên và xử lý tìm kiếm / xin vào lớp qua StudentBLL
+            if (!IsPostBack)
+            {
+                LoadMyClasses();
+            }
+        }
+
+        private void LoadMyClasses()
+        {
+            DataTable dt = _studentBll.GetMyClasses(CurrentUserId);
+            gvLopCuaToi.DataSource = dt;
+            gvLopCuaToi.DataBind();
+        }
+
+        protected void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            pnlMessage.Visible = false;
+            string keyword = txtMaLopSearch.Text.Trim();
+            if (string.IsNullOrEmpty(keyword))
+            {
+                ShowMessage(pnlMessage, lblMessage, "Vui lòng nhập mã lớp môn học cần tìm.", false);
+                pnlKetQuaTimKiem.Visible = false;
+                return;
+            }
+
+            DataTable dt = _studentBll.SearchClassByCode(keyword, CurrentUserId);
+            if (dt.Rows.Count == 0)
+            {
+                ShowMessage(pnlMessage, lblMessage, "Không tìm thấy lớp môn học có mã: " + keyword, false);
+                pnlKetQuaTimKiem.Visible = false;
+                return;
+            }
+
+            DataRow row = dt.Rows[0];
+            string maLop = row["MaLopMH"].ToString();
+            string status = row["TrangThaiThamGia"].ToString();
+
+            hfFoundMaLop.Value = maLop;
+            lblSearchMaLop.Text = maLop;
+            lblSearchTenLop.Text = row["TenLopMH"].ToString();
+            lblSearchGV.Text = row["TenGiangVien"].ToString();
+            lblSearchHK.Text = row["HocKy"].ToString();
+            lblSearchNH.Text = row["NamHoc"].ToString();
+
+            if (status == "DaThamGia")
+            {
+                lblSearchStatus.Text = "Đã tham gia";
+                lblSearchStatus.CssClass = "badge bg-success";
+                btnXinVaoLop.Visible = false;
+            }
+            else if (status == "ChoDuyet")
+            {
+                lblSearchStatus.Text = "Đang chờ giảng viên duyệt";
+                lblSearchStatus.CssClass = "badge bg-warning text-dark";
+                btnXinVaoLop.Visible = false;
+            }
+            else
+            {
+                lblSearchStatus.Text = status == "TuChoi" ? "Từng bị từ chối" : "Chưa tham gia";
+                lblSearchStatus.CssClass = "badge bg-secondary me-2";
+                btnXinVaoLop.Visible = true;
+            }
+
+            pnlKetQuaTimKiem.Visible = true;
+        }
+
+        protected void btnXinVaoLop_Click(object sender, EventArgs e)
+        {
+            string maLop = hfFoundMaLop.Value;
+            if (string.IsNullOrEmpty(maLop)) return;
+
+            string result = _studentBll.RequestJoinClass(maLop, CurrentUserId);
+            if (result == "OK")
+            {
+                ShowMessage(pnlMessage, lblMessage, "Đã gửi yêu cầu tham gia lớp " + maLop + ". Vui lòng chờ giảng viên duyệt.", true);
+                pnlKetQuaTimKiem.Visible = false;
+                txtMaLopSearch.Text = string.Empty;
+                LoadMyClasses();
+            }
+            else
+            {
+                ShowMessage(pnlMessage, lblMessage, result, false);
+            }
         }
     }
 }
