@@ -7,10 +7,10 @@
     <title>Đăng nhập - ClassSlot DThU</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-    <link href="~/Content/site.css?v=20261209b" rel="stylesheet" runat="server" />
+    <link href="~/Content/site.css?v=20261210" rel="stylesheet" runat="server" />
 </head>
 <body class="login-wrapper d-flex align-items-center justify-content-center p-3">
     <form id="form1" runat="server" class="w-100" style="max-width: 440px;">

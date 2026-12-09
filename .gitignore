@@ -5,6 +5,9 @@
 *.userosscache
 *.sln.docstates
 *.userprefs
+ClassSlot/Properties/PublishProfiles/
+*.pubxml
+*.pubxml.user
 
 # Build outputs
 [Dd]ebug/

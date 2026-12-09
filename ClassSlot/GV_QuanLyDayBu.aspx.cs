@@ -128,8 +128,7 @@ namespace ClassSlot
             pnlShareUrl.Visible = showShare;
             if (showShare)
             {
-                string baseUrl = Request.Url.GetLeftPart(UriPartial.Authority) + ResolveUrl("~/SV_BinhChon.aspx?id=" + requestId);
-                txtShareUrl.Text = baseUrl;
+                txtShareUrl.Text = BuildPublicOrigin() + ResolveUrl("~/SV_BinhChon.aspx?id=" + requestId);
             }
 
             // Cho phép hủy khi yêu cầu còn ChoDuyet hoặc DangMo
@@ -202,6 +201,24 @@ namespace ClassSlot
             {
                 ShowMessage(pnlMessage, lblMessage, error, false);
             }
+        }
+
+        // Ưu tiên X-Forwarded-Host / X-Forwarded-Proto từ Reverse Proxy (Cloudflare Worker) để link chia sẻ đúng domain riêng
+        private string BuildPublicOrigin()
+        {
+            string forwardedHost = Request.Headers["X-Forwarded-Host"];
+            if (!string.IsNullOrWhiteSpace(forwardedHost))
+            {
+                string host = forwardedHost.Split(',')[0].Trim();
+                if (!string.IsNullOrEmpty(host) && host.IndexOfAny(new[] { ' ', '/', '\\', '\r', '\n' }) < 0)
+                {
+                    string proto = Request.Headers["X-Forwarded-Proto"];
+                    string scheme = string.Equals(proto, "http", StringComparison.OrdinalIgnoreCase) ? "http" : "https";
+                    return scheme + "://" + host;
+                }
+            }
+
+            return Request.Url.GetLeftPart(UriPartial.Authority);
         }
     }
 }
