@@ -20,11 +20,10 @@
 </asp:Content>
 
 <asp:Content ID="MainC" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container-fluid py-3">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="mb-0 fw-bold text-primary">Bình chọn lịch học bù</h4>
-            <a href="SV_LopCuaToi.aspx" class="btn btn-outline-secondary btn-sm">Quay lại lớp của tôi</a>
-        </div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h3 class="mb-0 fw-bold">Bình chọn lịch học bù</h3>
+        <a href="SV_LopCuaToi.aspx" class="btn btn-outline-secondary btn-sm">Quay lại lớp của tôi</a>
+    </div>
 
         <!-- Khung hiển thị thông báo -->
         <asp:Panel ID="pnlMessage" runat="server" Visible="false" role="alert">
@@ -115,7 +114,7 @@
                             <asp:CheckBoxList ID="cblKhungGio" runat="server" CssClass="table table-bordered poll-checkbox-list mb-3">
                             </asp:CheckBoxList>
                             <asp:Button ID="btnLuuBinhChon" runat="server" Text="Lưu lựa chọn bình chọn" 
-                                CssClass="btn btn-primary w-100" OnClick="btnLuuBinhChon_Click" />
+                                CssClass="btn btn-primary w-100 py-2 fw-semibold" OnClick="btnLuuBinhChon_Click" />
                         </div>
                     </div>
                 </asp:Panel>
@@ -126,5 +125,4 @@
                 </div>
             </div>
         </asp:Panel>
-    </div>
 </asp:Content>

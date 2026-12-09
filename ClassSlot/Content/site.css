@@ -1,7 +1,28 @@
+:root {
+    --cs-bg: #f5f7fb;
+    --cs-surface: #ffffff;
+    --cs-border: #e5eaf2;
+    --cs-border-strong: #cbd5e1;
+    --cs-text: #0f172a;
+    --cs-muted: #64748b;
+    --cs-primary: #2563eb;
+    --cs-primary-hover: #1d4ed8;
+    --cs-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --cs-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --bs-body-font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
 body {
-    background-color: #f8fafc;
+    background-color: var(--cs-bg);
+    color: var(--cs-text);
+    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.02em;
     color: #0f172a;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 /* ================= APP SHELL (LEFT SIDEBAR + STICKY TOPBAR) ================= */
@@ -18,30 +39,30 @@ body {
 }
 
 .app-sidebar-offcanvas {
-    --bs-offcanvas-width: 252px;
-    background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
+    --bs-offcanvas-width: 256px;
+    background: linear-gradient(180deg, #0b1224 0%, #152245 100%);
     color: #e2e8f0;
 }
 
 .app-sidebar-inner {
-    width: 252px;
+    width: 256px;
     min-height: 100%;
     height: 100%;
     color: #e2e8f0;
-    background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
+    background: linear-gradient(180deg, #0b1224 0%, #152245 100%);
     transition: width 0.2s ease;
     overflow-x: hidden;
 }
 
 @media (min-width: 992px) {
     .app-sidebar-host {
-        width: 252px;
+        width: 256px;
         position: sticky;
         top: 0;
         height: 100vh;
         z-index: 1030;
-        background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
-        border-right: 1px solid rgba(148, 163, 184, 0.12);
+        background: linear-gradient(180deg, #0b1224 0%, #152245 100%);
+        border-right: 1px solid rgba(148, 163, 184, 0.1);
     }
 
     .app-sidebar-inner {
@@ -78,9 +99,9 @@ body {
 }
 
 .sidebar-brand {
-    height: 60px;
+    height: 62px;
     padding: 0 1.15rem;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
 }
 
 .sidebar-brand-icon {
@@ -92,18 +113,18 @@ body {
     align-items: center;
     justify-content: center;
     color: #ffffff;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
 }
 
 .sidebar-section-label {
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #94a3b8;
-    padding: 1.1rem 1.2rem 0.45rem;
+    color: #64748b;
+    padding: 1.15rem 1.2rem 0.45rem;
     white-space: nowrap;
 }
 
@@ -119,32 +140,32 @@ body {
     gap: 0.7rem;
     padding: 0.62rem 0.85rem;
     margin-bottom: 0.25rem;
-    border-radius: 0.55rem;
+    border-radius: 0.6rem;
     color: #cbd5e1;
     text-decoration: none;
     font-weight: 500;
-    font-size: 0.91rem;
+    font-size: 0.89rem;
     white-space: nowrap;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .sidebar-nav .sidebar-link i {
-    font-size: 1.08rem;
+    font-size: 1.05rem;
     width: 22px;
     text-align: center;
     flex-shrink: 0;
 }
 
 .sidebar-nav .sidebar-link:hover {
-    background-color: rgba(148, 163, 184, 0.15);
+    background-color: rgba(148, 163, 184, 0.14);
     color: #ffffff;
 }
 
 .sidebar-nav .sidebar-link.active {
-    background-color: #2563eb;
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
     color: #ffffff;
     font-weight: 600;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
 }
 
 /* ================= TOPBAR & MAIN WORKSPACE ================= */
@@ -159,21 +180,23 @@ body {
     position: sticky;
     top: 0;
     z-index: 1020;
-    height: 60px;
-    background-color: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    height: 62px;
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--cs-border);
     padding: 0 1.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.75rem;
 }
 
 .topbar-icon-btn {
     width: 38px;
     height: 38px;
-    border-radius: 0.55rem;
-    border: 1px solid #e2e8f0;
+    border-radius: 0.6rem;
+    border: 1px solid var(--cs-border);
     background-color: #ffffff;
     color: #475569;
     display: inline-flex;
@@ -186,14 +209,14 @@ body {
 .topbar-icon-btn:hover {
     background-color: #f1f5f9;
     color: #0f172a;
-    border-color: #cbd5e1;
+    border-color: var(--cs-border-strong);
 }
 
 .topbar-account-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.25rem 0.6rem 0.25rem 0.3rem;
+    padding: 0.25rem 0.65rem 0.25rem 0.3rem;
     border-radius: 999px;
     border: 1px solid transparent;
     background: transparent;
@@ -204,14 +227,14 @@ body {
 .topbar-account-btn:hover,
 .topbar-account-btn[aria-expanded="true"] {
     background-color: #f1f5f9;
-    border-color: #e2e8f0;
+    border-color: var(--cs-border);
 }
 
 .account-dropdown-menu {
     min-width: 260px;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.75rem;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    border: 1px solid var(--cs-border);
+    border-radius: 0.85rem;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
     padding: 0.4rem 0;
 }
 
@@ -238,20 +261,20 @@ body {
 .user-avatar-sm {
     width: 34px;
     height: 34px;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
 }
 
 .user-avatar-md {
     width: 44px;
     height: 44px;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
 }
 
 .user-avatar-lg {
     width: 88px;
     height: 88px;
-    font-size: 2.1rem;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+    font-size: 2rem;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
 }
 
 .avatar-swatch {
@@ -276,7 +299,7 @@ body {
     width: 42px;
     height: 42px;
     border-radius: 0.6rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--cs-border-strong);
     background: #ffffff;
     color: #334155;
     display: inline-flex;
@@ -293,8 +316,8 @@ body {
 
 .avatar-icon-option.active {
     background: #eff6ff;
-    border-color: #2563eb;
-    color: #2563eb;
+    border-color: var(--cs-primary);
+    color: var(--cs-primary);
 }
 
 .app-content-wrap {
@@ -303,37 +326,82 @@ body {
     flex: 1;
 }
 
-@media (max-width: 991.98px) {
-    .app-topbar {
-        padding: 0 1rem;
-    }
-
-    .app-content-wrap {
-        padding: 1rem;
-    }
+.app-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--cs-border);
 }
 
-/* ================= CARDS, METRICS & TABLES ================= */
+/* ================= CARDS, BUTTONS, INPUTS & TABLES ================= */
 .card {
-    border: 1px solid #e2e8f0;
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    background-color: var(--cs-surface);
+    border: 1px solid var(--cs-border);
+    border-radius: 0.85rem;
+    box-shadow: var(--cs-shadow-sm);
 }
 
 .card-header {
     background-color: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--cs-border);
     font-weight: 600;
-    padding: 0.85rem 1.15rem;
+    padding: 0.9rem 1.2rem;
+    border-top-left-radius: 0.85rem !important;
+    border-top-right-radius: 0.85rem !important;
+}
+
+.btn {
+    border-radius: 0.55rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.btn-primary {
+    background-color: var(--cs-primary);
+    border-color: var(--cs-primary);
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+}
+
+.btn-primary:hover {
+    background-color: var(--cs-primary-hover);
+    border-color: var(--cs-primary-hover);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.btn-success {
+    background-color: #059669;
+    border-color: #059669;
+}
+
+.btn-success:hover {
+    background-color: #047857;
+    border-color: #047857;
+}
+
+.form-control,
+.form-select {
+    border-color: #d5dce6;
+    border-radius: 0.55rem;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.92rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.alert {
+    border-radius: 0.7rem;
 }
 
 .metric-card {
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .metric-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--cs-shadow-md);
+    border-color: #d5dfec;
 }
 
 .metric-value {
@@ -345,35 +413,88 @@ body {
 .metric-icon-box {
     width: 46px;
     height: 46px;
-    border-radius: 0.75rem;
+    border-radius: 0.8rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     flex-shrink: 0;
+}
+
+/* Soft Tinted Badges hiện đại (tự động áp dụng toàn bộ trạng thái và vai trò, giữ nguyên pill đỏ đếm thông báo) */
+.badge:not(.rounded-pill) {
+    font-weight: 600;
+    padding: 0.4em 0.72em;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+}
+
+.badge.bg-success:not(.rounded-pill) {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1px solid #bbf7d0;
+}
+
+.badge.bg-warning:not(.rounded-pill) {
+    background-color: #fef3c7 !important;
+    color: #b45309 !important;
+    border: 1px solid #fde68a;
+}
+
+.badge.bg-primary:not(.rounded-pill) {
+    background-color: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe;
+}
+
+.badge.bg-danger:not(.rounded-pill) {
+    background-color: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca;
+}
+
+.badge.bg-info:not(.rounded-pill) {
+    background-color: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1px solid #bae6fd;
+}
+
+.badge.bg-secondary:not(.rounded-pill) {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    border: 1px solid #e2e8f0;
+}
+
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
 }
 
 .table > thead > tr > th {
     background-color: #f8fafc;
     color: #64748b;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    border-bottom: 1px solid #e2e8f0;
-    padding-top: 0.7rem;
-    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--cs-border);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    white-space: nowrap;
 }
 
 .table > tbody > tr > td {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
+    padding-top: 0.78rem;
+    padding-bottom: 0.78rem;
     border-color: #f1f5f9;
+}
+
+.table-hover > tbody > tr:hover > * {
+    --bs-table-bg-state: #f8fbff;
 }
 
 .notif-unread {
     background-color: #eff6ff;
-    border-left: 4px solid #2563eb;
+    border-left: 4px solid var(--cs-primary);
 }
 
 .notif-read {
@@ -385,7 +506,67 @@ body {
     background-color: #ecfdf5 !important;
 }
 
+/* ================= TRANG ĐĂNG NHẬP ================= */
 .login-wrapper {
     min-height: 100vh;
-    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
+    background:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.28), transparent 45%),
+        linear-gradient(135deg, #0b1224 0%, #1d4ed8 55%, #0284c7 100%);
+}
+
+.login-card {
+    border-radius: 1rem;
+    box-shadow: 0 24px 50px rgba(11, 18, 36, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* ================= TỐI ƯU MÀN HÌNH ĐIỆN THOẠI ================= */
+@media (max-width: 991.98px) {
+    .app-topbar {
+        padding: 0 0.9rem;
+        height: 56px;
+    }
+
+    .app-content-wrap {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .app-content-wrap {
+        padding: 0.85rem;
+    }
+
+    h3 {
+        font-size: 1.3rem;
+    }
+
+    h4 {
+        font-size: 1.18rem;
+    }
+
+    .metric-value {
+        font-size: 1.55rem;
+    }
+
+    .metric-icon-box {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+
+    .card-header {
+        padding: 0.75rem 0.95rem;
+    }
+
+    .card-body {
+        padding: 0.95rem;
+    }
+
+    .table > tbody > tr > td,
+    .table > thead > tr > th {
+        padding: 0.6rem 0.65rem;
+        font-size: 0.85rem;
+    }
 }

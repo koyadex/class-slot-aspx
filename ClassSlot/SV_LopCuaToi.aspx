@@ -3,8 +3,7 @@
 <asp:Content ID="TitleC" ContentPlaceHolderID="TitleContent" runat="server">Lớp của tôi - ClassSlot</asp:Content>
 
 <asp:Content ID="MainC" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container-fluid py-3">
-        <h4 class="mb-3 fw-bold text-primary">Lớp môn học của tôi</h4>
+    <h3 class="mb-3 fw-bold">Lớp môn học của tôi</h3>
 
         <!-- Khung hiển thị thông báo -->
         <asp:Panel ID="pnlMessage" runat="server" Visible="false" role="alert">
@@ -77,5 +76,4 @@
                 </div>
             </div>
         </div>
-    </div>
 </asp:Content>

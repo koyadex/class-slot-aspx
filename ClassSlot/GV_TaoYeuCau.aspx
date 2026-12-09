@@ -11,11 +11,30 @@
             user-select: none;
         }
         .schedule-grid .period-col {
+            position: sticky;
+            left: 0;
+            z-index: 2;
             text-align: left;
-            min-width: 145px;
+            min-width: 138px;
             background-color: #f8fafc;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             padding-left: 0.6rem;
+            box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
+        }
+        .schedule-grid thead .period-col {
+            z-index: 3;
+            background-color: #f1f5f9;
+        }
+        @media (max-width: 575.98px) {
+            .schedule-grid .period-col {
+                min-width: 112px;
+                font-size: 0.74rem;
+                padding-left: 0.45rem;
+            }
+            .schedule-grid .slot-cell {
+                min-width: 64px;
+                height: 38px;
+            }
         }
         .schedule-grid .session-row td {
             background-color: #e2e8f0;
@@ -318,23 +337,36 @@
                 else selectedSet.delete(key);
             }
 
+            var skipNextClick = false;
             document.querySelectorAll('.slot-free[data-cell]').forEach(function (el) {
-                el.addEventListener('mousedown', function (ev) {
+                // Hỗ trợ kéo chọn mượt bằng chuột trên desktop mà vẫn giữ chạm/cuộn tự nhiên trên cảm ứng di động
+                el.addEventListener('pointerdown', function (ev) {
+                    if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
                     ev.preventDefault();
                     var key = this.getAttribute('data-cell');
                     isDragging = true;
+                    skipNextClick = true;
                     dragModeAdd = !selectedSet.has(key);
                     applyCell(this, dragModeAdd);
                     renderPreview();
                 });
-                el.addEventListener('mouseenter', function () {
-                    if (!isDragging) return;
+                el.addEventListener('pointerenter', function (ev) {
+                    if (!isDragging || ev.pointerType !== 'mouse') return;
                     applyCell(this, dragModeAdd);
+                    renderPreview();
+                });
+                el.addEventListener('click', function () {
+                    if (skipNextClick) {
+                        skipNextClick = false;
+                        return;
+                    }
+                    var key = this.getAttribute('data-cell');
+                    applyCell(this, !selectedSet.has(key));
                     renderPreview();
                 });
             });
 
-            document.addEventListener('mouseup', function () {
+            document.addEventListener('pointerup', function () {
                 isDragging = false;
             });
 
