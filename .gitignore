@@ -31,3 +31,6 @@ Thumbs.db
 *.tmp
 *.bak
 *.cache
+
+# LaTeX report workspace (local only)
+report/
