@@ -3,7 +3,7 @@
 **Đề tài:** Website hỗ trợ đề xuất và quản lý lịch học bù (**ClassSlot**)  
 **Môn học:** Lập trình Web ASPX — Khoa Sư phạm Toán - Tin, Trường Đại học Đồng Tháp  
 **Giảng viên hướng dẫn:** ThS. Trần Kim Hương  
-**Công nghệ:** ASP.NET WebForm (.NET Framework 4.8, C#), Visual Studio 2019/2022/2026, SQL Server 2016+, Bootstrap 5  
+**Công nghệ:** ASP.NET WebForm (.NET Framework 4.8, C#), Entity Framework 6.5.2 (Code-First map DB có sẵn) + LINQ, Visual Studio 2019/2022/2026, SQL Server 2016+, Bootstrap 5  
 **Repository GitHub:** `https://github.com/koyadex/class-slot-aspx`  
 **Deadline nội bộ:** Trước ngày **14/12/2026** &nbsp;|&nbsp; **Ngày báo cáo & nộp bài:** **16/12/2026**
 
@@ -104,10 +104,12 @@ Toàn bộ khung nền đã có sẵn trên nhánh `main`, TV2 và TV3 **không 
 | Tệp đã dựng sẵn | Công dụng chính |
 | :--- | :--- |
 | `Site.Master` | Bố cục App Shell chuẩn (Left Sidebar thu gọn được + Sticky Topbar + Breadcrumb + Avatar Dropdown tích hợp **Đổi ảnh đại diện**, **Đổi mật khẩu** và **Đăng xuất**). |
-| `DAL/DbHelper.cs` | `ExecuteQuery`, `ExecuteScalar`, `ExecuteNonQuery`, `ExecuteInTransaction`, `Param` (chống SQL Injection). |
+| `DAL/ClassSlotDbContext.cs` | `DbContext` của **Entity Framework 6.5.2** (Code-First map 7 bảng SQL Server có sẵn, tắt initializer); dùng qua `using (var db = new ClassSlotDbContext())`, truy vấn LINQ và giao dịch `db.Database.BeginTransaction()`. |
+| `DAL/DataTableHelper.cs` | Tiện ích chuyển kết quả truy vấn LINQ (`IEnumerable<T>` / object) sang `DataTable` hoặc `DataRow` để bind vào control WebForm. |
+| `Models/*.cs` | 7 lớp entity ánh xạ trực tiếp 7 bảng CSDL (`NguoiDung`, `LopMonHoc`, `ThanhVienLop`, `YeuCauDayBu`, `KhungGioDeXuat`, `BinhChon`, `ThongBao`). |
 | `BLL/PasswordHelper.cs` | `HashPassword(plainText)`, `VerifyPassword(plainText, hash)` (SHA-256). |
 | `BLL/PeriodHelper.cs` | `GetAllPeriods()`, `FormatPeriodRange(tietBD, tietKT)` (format chuẩn 16 tiết ĐH Đồng Tháp). |
-| `BLL/NotificationBLL.cs` | `CreateNotification(conn, tx, ...)`, `NotifyEnrolledStudents(conn, tx, ...)` (gửi thông báo trong transaction). |
+| `BLL/NotificationBLL.cs` | `CreateNotification(db, ...)`, `NotifyEnrolledStudents(db, ...)` (gửi thông báo qua cùng `ClassSlotDbContext` / transaction). |
 | `BLL/PollStatBLL.cs` | `GetSlotRanking(maYeuCau)`, `GetEnrolledStudentCountByRequest`, `GetVotedStudentCount`. |
 | `Core/BasePage.cs` | Các trang đã kế thừa sẵn `BasePage` + `AllowedRoles`; có sẵn `CurrentUserId`, `CurrentRole`, `GetStatusBadgeHtml(...)`, `ShowMessage(...)`. |
 | `Controls/ucThongBao.ascx` | Hộp thông báo (đã nhúng sẵn trên `Dashboard.aspx`). |
@@ -124,11 +126,11 @@ Toàn bộ khung nền đã có sẵn trên nhánh `main`, TV2 và TV3 **không 
    ```
 2. Mở SQL Server Management Studio (SSMS), mở file `database/script.sql` và bấm **Execute** (tự tạo DB `QL_LichHocBu` + 7 bảng + dữ liệu mẫu).
 3. Mở file **`class-slot-aspx.sln`** bằng Visual Studio (2019/2022/2026), bấm **F5** để chạy thử.
-   - *Tài khoản demo nhanh (mật khẩu chung `123456`):* Admin: `admin` (`AD001`) | GV: `gv_khoa` (`GV001`) | SV: `sv01` (`0024410001`). Các SV khác đăng nhập bằng MSSV `0024410002`–`0024410006` (`0024410005` đang chờ duyệt ở `LTW26101`, `0024410006` chưa vào lớp để test link bình chọn).
+   - *Tài khoản demo & dữ liệu mẫu:* Được khởi tạo sẵn từ `database/script.sql` (đã ẩn thông tin đăng nhập demo trên giao diện và không liệt kê trực tiếp mật khẩu trong tài liệu public).
    - *Nếu máy dùng SQL instance khác `.\SQLEXPRESS`:* sửa tạm chuỗi kết nối trong `ClassSlot/Web.config` để chạy local, **KHÔNG commit `Web.config` lên Git**.
 
 ### Bước 2: Quy tắc Git bắt buộc (tránh xung đột `.csproj`)
-1. **TUYỆT ĐỐI KHÔNG** tạo thêm file `.aspx`/`.cs` mới và **KHÔNG** sửa các file dùng chung: `ClassSlot.csproj`, `Web.config`, `Site.Master`, `DAL/`, `Core/`, `Controls/`. Cần bổ sung gì hãy nhắn TV1 cập nhật trên `main` rồi pull về.
+1. **TUYỆT ĐỐI KHÔNG** tạo thêm file `.aspx`/`.cs` mới và **KHÔNG** sửa các file dùng chung: `ClassSlot.csproj`, `Web.config`, `Site.Master`, `Models/`, `DAL/`, `Core/`, `Controls/`. Cần bổ sung gì hãy nhắn TV1 cập nhật trên `main` rồi pull về.
 2. **Làm việc trên nhánh riêng** (nhánh `main` đã bật khóa không cho push trực tiếp):
    ```bash
    # Cập nhật main mới nhất và tạo nhánh riêng (TV2: feat/admin-module | TV3: feat/student-module)

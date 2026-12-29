@@ -29,7 +29,7 @@ Nhóm chia việc theo **3 gói độc lập** tương ứng với 3 quyền tr�
 ASP.NET WebForm lưu danh sách file trong tệp `.csproj`, rất dễ bị xung đột (merge conflict) nếu nhiều người cùng tạo file mới. Cả nhóm tuân thủ đúng 4 quy tắc sau:
 
 1. **Không tự tạo file `.aspx` hay `.cs` mới:** Thành viên 1 sẽ tạo sẵn toàn bộ các tệp `.aspx` rỗng (đầy đủ bộ 3 file `.aspx`, `.aspx.cs`, `.aspx.designer.cs` sinh từ Visual Studio và đã gắn sẵn `Site.Master`) cùng các tệp BLL rỗng trên nhánh `main` ngay từ Ngày 1 (08/12). Thành viên 2 và 3 chỉ mở và viết code bên trong các tệp thuộc gói của mình.
-2. **Không sửa tệp dùng chung:** Tuyệt đối không chỉnh sửa `*.csproj`, `Web.config`, `Site.Master`, `DbHelper.cs`, `BasePage.cs` hay các User Control (`.ascx`). Nếu cần bổ sung hàm dùng chung hoặc cột CSDL, báo Thành viên 1 cập nhật trên `main` rồi pull về.
+2. **Không sửa tệp dùng chung:** Tuyệt đối không chỉnh sửa `*.csproj`, `Web.config`, `Site.Master`, `DbHelper.cs` *(ghi chú cập nhật: sau khi gộp nhánh, tầng `DbHelper.cs` đã được chuyển sang `ClassSlotDbContext.cs`, `DataTableHelper.cs` và `Models/` dùng EF6 + LINQ)*, `BasePage.cs` hay các User Control (`.ascx`). Nếu cần bổ sung hàm dùng chung hoặc cột CSDL, báo Thành viên 1 cập nhật trên `main` rồi pull về.
 3. **Làm việc trên nhánh riêng & tạo Pull Request (PR):** Mỗi người code trên nhánh của mình (`feat/admin-module` hoặc `feat/student-module`), chạy thử không lỗi trên Visual Studio rồi mở Pull Request vào `main` để Thành viên 1 review và merge.
 4. **Tận dụng User Control có sẵn:** Các phần hiển thị lặp lại (như hộp thông báo `ucThongBao.ascx` và bảng thống kê bình chọn `ucBangThongKe.ascx`) sẽ do Thành viên 1 dựng sẵn; các bạn chỉ việc kéo thả sử dụng.
 
@@ -40,7 +40,7 @@ ASP.NET WebForm lưu danh sách file trong tệp `.csproj`, rất dễ bị xung
 ### Thành viên 1 (Tech Lead — Kiến trúc, Cụm Giảng viên & Báo cáo LaTeX)
 - **Khung nền & CSDL:**
   - Thiết kế và xuất file `script.sql` (7 bảng chuẩn hóa 3NF, đầy đủ khóa chính, khóa ngoại, ràng buộc `CHECK`/`UNIQUE` và dữ liệu mẫu để cả 3 máy chạy test ngay).
-  - Dựng khung Solution ASP.NET WebForm, cấu hình GitHub Repo + Pull Request, tạo `DbHelper.cs`, `PasswordHelper.cs` (băm SHA-256), `BasePage.cs`, `Site.Master`, `Login.aspx`, `Dashboard.aspx` và các User Control dùng chung (`ucThongBao.ascx`, `ucBangThongKe.ascx`).
+  - Dựng khung Solution ASP.NET WebForm, cấu hình GitHub Repo + Pull Request, tạo `DbHelper.cs` *(ghi chú cập nhật: sau khi gộp nhánh, đã chuyển sang `ClassSlotDbContext.cs`, `DataTableHelper.cs` và `Models/` dùng EF6 + LINQ)*, `PasswordHelper.cs` (băm SHA-256), `BasePage.cs`, `Site.Master`, `Login.aspx`, `Dashboard.aspx` và các User Control dùng chung (`ucThongBao.ascx`, `ucBangThongKe.ascx`).
   - Tạo sẵn toàn bộ các tệp `.aspx` (kèm `.aspx.cs`, `.aspx.designer.cs`) và tệp BLL rỗng cho Thành viên 2 và 3.
 - **Cụm Giảng viên (B):**
   - `GV_LopMonHoc.aspx`: Tạo/quản lý lớp môn học; mời sinh viên vào lớp (`GV_Moi`); duyệt/từ chối yêu cầu xin vào lớp (`SV_XinVao`).

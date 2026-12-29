@@ -15,7 +15,8 @@ class-slot-aspx/
 │   └── phancong_congviec_nhom.md
 └── ClassSlot/                 # ASP.NET WebForm Web Application (.NET Framework 4.8)
     ├── Core/                  # BasePage (authentication & role authorization)
-    ├── DAL/                   # DbHelper (pure ADO.NET parameterized queries)
+    ├── Models/                # 7 EF6 Code-First entity classes mapped to existing tables
+    ├── DAL/                   # ClassSlotDbContext (EF6 + LINQ) & DataTableHelper
     ├── BLL/                   # Business logic, SHA-256 hashing, 16-period & overlap checker
     ├── Controls/              # Shared User Controls (ucThongBao, ucBangThongKe)
     ├── Site.Master            # Shared Bootstrap 5 layout with role-based navigation
@@ -35,15 +36,11 @@ class-slot-aspx/
 2. **Connection String:** `ClassSlot/Web.config` defaults to `Data Source=.\SQLEXPRESS;Initial Catalog=QL_LichHocBu;Integrated Security=True;`. If your machine uses a different SQL Server instance, adjust it locally without committing `Web.config`.
 3. **Run in Visual Studio:** Open `class-slot-aspx.sln`, restore NuGet packages if prompted, and press **F5**.
 
-## Sample Accounts (Password: `123456`)
+## Sample Accounts
 
-| Role | Demo Username | Additional Seeded IDs / Notes |
-| :--- | :--- | :--- |
-| Admin | `admin` (`AD001`) | Manages users, approves/rejects requests, assigns rooms |
-| Lecturer | `gv_khoa` (`GV001`) | Also `gv_tuan` (`GV002`); classes `LTW26101`, `PTTK26101`, `CSDL26101` |
-| Student | `sv01` (`0024410001`) | Also `0024410002`–`0024410006` (`0024410005` pending on `LTW26101`; `0024410006` not yet enrolled) |
+Sample accounts for **Admin**, **Lecturer (`GiangVien`)**, and **Student (`SinhVien`)**—along with seeded courses, requests, and votes—are created by `database/script.sql`. Demo credentials are intentionally hidden from the login UI and omitted from public documentation.
 
 ## Team Git Workflow
 
 - Do **not** push directly to `main`; create a feature branch (`feat/admin-module` or `feat/student-module`) and open a Pull Request.
-- Do **not** add new `.aspx`/`.cs` files or modify shared files (`ClassSlot.csproj`, `Web.config`, `Site.Master`, `DAL/`, `Core/`, `Controls/`). All module files are pre-scaffolded on `main`.
+- Do **not** add new `.aspx`/`.cs` files or modify shared files (`ClassSlot.csproj`, `Web.config`, `Site.Master`, `Models/`, `DAL/`, `Core/`, `Controls/`). All module files are pre-scaffolded on `main`.

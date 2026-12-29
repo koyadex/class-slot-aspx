@@ -142,7 +142,7 @@ Toàn bộ website sử dụng **1 MasterPage dùng chung (`Site.Master`)** có 
 ### 6.1. Kiến trúc 3 lớp trong Visual Studio (ASP.NET WebForm)
 - **Tầng Giao diện (`Presentation`):** Các tệp `.aspx`, `.aspx.cs` và `Site.Master`. Có lớp nền `BasePage.cs` kiểm tra đăng nhập và phân quyền trước khi tải trang (ngăn chặn truy cập trái phép qua URL).
 - **Tầng Nghiệp vụ (`BLL`):** Xử lý quy tắc kiểm tra trạng thái, cấp quyền gia nhập lớp, phát thông báo tự động, **tiện ích băm mật khẩu `PasswordHelper.cs` (SHA-256)** và **module giải thuật tiêu biểu `OverlapChecker.cs`** (kiểm tra chồng lấn khoảng tiết trong khung 16 tiết/ngày của giảng viên B).
-- **Tầng Truy cập Dữ liệu (`DAL`):** Tệp `DbHelper.cs` dùng **ADO.NET thuần** (`SqlConnection`, `SqlCommand`, `SqlDataAdapter`, `SqlParameter` chống SQL Injection) đọc chuỗi kết nối từ `Web.config`.
+- **Tầng Truy cập Dữ liệu (`DAL` & `Models`):** Sử dụng **Entity Framework 6.5.2 (Code-First map CSDL có sẵn) + LINQ**. Tệp `ClassSlotDbContext.cs` ánh xạ 7 entity trong `ClassSlot/Models/` tới 7 bảng SQL Server (đọc chuỗi kết nối từ `Web.config`, tắt initializer), kết hợp `DataTableHelper.cs` chuyển đổi dữ liệu sang `DataTable`/`DataRow` khi bind giao diện; các thao tác ghi nhiều bảng dùng `db.Database.BeginTransaction()` và truy vấn tham số hóa tự động bởi EF6 để chống SQL Injection.
 
 ### 6.2. Sơ đồ 7 bảng SQL Server (Chuẩn hóa 3NF)
 
