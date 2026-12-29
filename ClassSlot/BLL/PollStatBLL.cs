@@ -1,5 +1,5 @@
-using System;
 using System.Data;
+using System.Linq;
 using ClassSlot.DAL;
 
 namespace ClassSlot.BLL
@@ -9,40 +9,50 @@ namespace ClassSlot.BLL
     {
         public static DataTable GetSlotRanking(int requestId)
         {
-            const string sql = @"
-                SELECT kg.MaKhungGio, kg.MaYeuCau, kg.NgayHoc, kg.TietBatDau, kg.TietKetThuc,
-                       kg.LaKhungGioChot, COUNT(bc.MaSinhVien) AS SoLuotChon
-                FROM dbo.KhungGioDeXuat kg
-                LEFT JOIN dbo.BinhChon bc ON kg.MaKhungGio = bc.MaKhungGio
-                WHERE kg.MaYeuCau = @MaYeuCau
-                GROUP BY kg.MaKhungGio, kg.MaYeuCau, kg.NgayHoc, kg.TietBatDau, kg.TietKetThuc, kg.LaKhungGioChot
-                ORDER BY kg.LaKhungGioChot DESC, SoLuotChon DESC, kg.NgayHoc ASC, kg.TietBatDau ASC;";
+            using (var db = new ClassSlotDbContext())
+            {
+                var rows = db.KhungGioDeXuats.AsNoTracking()
+                    .Where(slot => slot.MaYeuCau == requestId)
+                    .Select(slot => new
+                    {
+                        slot.MaKhungGio,
+                        slot.MaYeuCau,
+                        slot.NgayHoc,
+                        slot.TietBatDau,
+                        slot.TietKetThuc,
+                        slot.LaKhungGioChot,
+                        SoLuotChon = slot.BinhChons.Count()
+                    })
+                    .OrderByDescending(slot => slot.LaKhungGioChot)
+                    .ThenByDescending(slot => slot.SoLuotChon)
+                    .ThenBy(slot => slot.NgayHoc)
+                    .ThenBy(slot => slot.TietBatDau)
+                    .ToList();
 
-            return DbHelper.ExecuteQuery(sql, DbHelper.Param("@MaYeuCau", requestId));
+                return DataTableHelper.ToDataTable(rows);
+            }
         }
 
         public static int GetEnrolledStudentCountByRequest(int requestId)
         {
-            const string sql = @"
-                SELECT COUNT(*)
-                FROM dbo.ThanhVienLop tv
-                INNER JOIN dbo.YeuCauDayBu yc ON tv.MaLopMH = yc.MaLopMH
-                WHERE yc.MaYeuCau = @MaYeuCau AND tv.TrangThai = 'DaThamGia';";
-
-            object val = DbHelper.ExecuteScalar(sql, DbHelper.Param("@MaYeuCau", requestId));
-            return val == null || val == DBNull.Value ? 0 : Convert.ToInt32(val);
+            using (var db = new ClassSlotDbContext())
+            {
+                return (from member in db.ThanhVienLops
+                        join request in db.YeuCauDayBus on member.MaLopMH equals request.MaLopMH
+                        where request.MaYeuCau == requestId && member.TrangThai == "DaThamGia"
+                        select member.MaSinhVien).Count();
+            }
         }
 
         public static int GetVotedStudentCount(int requestId)
         {
-            const string sql = @"
-                SELECT COUNT(DISTINCT bc.MaSinhVien)
-                FROM dbo.BinhChon bc
-                INNER JOIN dbo.KhungGioDeXuat kg ON bc.MaKhungGio = kg.MaKhungGio
-                WHERE kg.MaYeuCau = @MaYeuCau;";
-
-            object val = DbHelper.ExecuteScalar(sql, DbHelper.Param("@MaYeuCau", requestId));
-            return val == null || val == DBNull.Value ? 0 : Convert.ToInt32(val);
+            using (var db = new ClassSlotDbContext())
+            {
+                return (from vote in db.BinhChons
+                        join slot in db.KhungGioDeXuats on vote.MaKhungGio equals slot.MaKhungGio
+                        where slot.MaYeuCau == requestId
+                        select vote.MaSinhVien).Distinct().Count();
+            }
         }
     }
 }
