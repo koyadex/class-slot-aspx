@@ -123,6 +123,8 @@
     <Compile Include="BLL\PeriodHelper.cs" />
     <Compile Include="BLL\PollStatBLL.cs" />
     <Compile Include="BLL\StudentBLL.cs" />
+    <Compile Include="DAL\ClassSlotDbContext.cs" />
+    <Compile Include="DAL\DataTableHelper.cs" />
     <Compile Include="Controls\ucBangThongKe.ascx.cs">
       <DependentUpon>ucBangThongKe.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -138,7 +140,13 @@
       <DependentUpon>ucThongBao.ascx</DependentUpon>
     </Compile>
     <Compile Include="Core\BasePage.cs" />
-    <Compile Include="DAL\DbHelper.cs" />
+    <Compile Include="Models\BinhChon.cs" />
+    <Compile Include="Models\KhungGioDeXuat.cs" />
+    <Compile Include="Models\LopMonHoc.cs" />
+    <Compile Include="Models\NguoiDung.cs" />
+    <Compile Include="Models\ThanhVienLop.cs" />
+    <Compile Include="Models\ThongBao.cs" />
+    <Compile Include="Models\YeuCauDayBu.cs" />
     <Compile Include="Dashboard.aspx.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
