@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
 using System.Linq;
 using ClassSlot.DAL;
+using System.Data.Entity;
 
 namespace ClassSlot.BLL
 {
@@ -34,45 +33,53 @@ namespace ClassSlot.BLL
         // - Chỉ khung giờ đã chốt (LaKhungGioChot = 1) của yêu cầu ở trạng thái DaChot
         public static List<TimeSlotItem> GetBusySlotsForLecturer(string lecturerId, DateTime? fromDate = null, DateTime? toDate = null)
         {
-            string sql = @"
-                SELECT kg.NgayHoc, kg.TietBatDau, kg.TietKetThuc,
-                       yc.MaYeuCau, yc.MaLopMH, lmh.TenMonHoc, yc.TieuDe, yc.TrangThai
-                FROM dbo.KhungGioDeXuat kg
-                INNER JOIN dbo.YeuCauDayBu yc ON kg.MaYeuCau = yc.MaYeuCau
-                INNER JOIN dbo.LopMonHoc lmh ON yc.MaLopMH = lmh.MaLopMH
-                WHERE lmh.MaGiangVien = @MaGiangVien
-                  AND (
-                        yc.TrangThai IN ('ChoDuyet', 'DangMo')
-                        OR (yc.TrangThai = 'DaChot' AND kg.LaKhungGioChot = 1)
-                      )
-                  AND (@FromDate IS NULL OR kg.NgayHoc >= @FromDate)
-                  AND (@ToDate IS NULL OR kg.NgayHoc <= @ToDate)
-                ORDER BY kg.NgayHoc ASC, kg.TietBatDau ASC;";
-
-            DataTable dt = DbHelper.ExecuteQuery(
-                sql,
-                DbHelper.Param("@MaGiangVien", lecturerId),
-                DbHelper.Param("@FromDate", fromDate.HasValue ? (object)fromDate.Value.Date : null),
-                DbHelper.Param("@ToDate", toDate.HasValue ? (object)toDate.Value.Date : null)
-            );
-
-            var result = new List<TimeSlotItem>();
-            foreach (DataRow row in dt.Rows)
+            using (var db = new ClassSlotDbContext())
             {
-                result.Add(new TimeSlotItem
-                {
-                    StudyDate = Convert.ToDateTime(row["NgayHoc"]).Date,
-                    StartPeriod = Convert.ToInt32(row["TietBatDau"]),
-                    EndPeriod = Convert.ToInt32(row["TietKetThuc"]),
-                    RequestId = Convert.ToInt32(row["MaYeuCau"]),
-                    ClassId = Convert.ToString(row["MaLopMH"]),
-                    SubjectName = Convert.ToString(row["TenMonHoc"]),
-                    RequestTitle = Convert.ToString(row["TieuDe"]),
-                    Status = Convert.ToString(row["TrangThai"])
-                });
-            }
+                var query = from slot in db.KhungGioDeXuats.AsNoTracking()
+                            join request in db.YeuCauDayBus.AsNoTracking() on slot.MaYeuCau equals request.MaYeuCau
+                            join classItem in db.LopMonHocs.AsNoTracking() on request.MaLopMH equals classItem.MaLopMH
+                            where classItem.MaGiangVien == lecturerId
+                                  && (request.TrangThai == "ChoDuyet" || request.TrangThai == "DangMo"
+                                      || (request.TrangThai == "DaChot" && slot.LaKhungGioChot))
+                            select new
+                            {
+                                slot.NgayHoc,
+                                slot.TietBatDau,
+                                slot.TietKetThuc,
+                                request.MaYeuCau,
+                                request.MaLopMH,
+                                classItem.TenMonHoc,
+                                request.TieuDe,
+                                request.TrangThai
+                            };
 
-            return result;
+                if (fromDate.HasValue)
+                {
+                    DateTime startDate = fromDate.Value.Date;
+                    query = query.Where(slot => slot.NgayHoc >= startDate);
+                }
+                if (toDate.HasValue)
+                {
+                    DateTime endDate = toDate.Value.Date;
+                    query = query.Where(slot => slot.NgayHoc <= endDate);
+                }
+
+                return query.OrderBy(slot => slot.NgayHoc)
+                    .ThenBy(slot => slot.TietBatDau)
+                    .ToList()
+                    .Select(slot => new TimeSlotItem
+                    {
+                        StudyDate = slot.NgayHoc.Date,
+                        StartPeriod = slot.TietBatDau,
+                        EndPeriod = slot.TietKetThuc,
+                        RequestId = slot.MaYeuCau,
+                        ClassId = slot.MaLopMH,
+                        SubjectName = slot.TenMonHoc,
+                        RequestTitle = slot.TieuDe,
+                        Status = slot.TrangThai
+                    })
+                    .ToList();
+            }
         }
 
         // Tạo từ điển tra cứu O(1) theo khóa "yyyy-MM-dd|tiet" để tô xám (disable) ô bận trên lưới tuần 16 tiết

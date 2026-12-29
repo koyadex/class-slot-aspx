@@ -1,77 +1,102 @@
 using System;
 using System.Data;
-using System.Data.SqlClient;
+using System.Linq;
 using ClassSlot.DAL;
+using ClassSlot.Models;
 
 namespace ClassSlot.BLL
 {
-    // Quản lý thông báo nội bộ cho cả 3 vai trò (dùng chung trong ucThongBao và các transaction nghiệp vụ)
     public static class NotificationBLL
     {
         public static DataTable GetNotificationsByUser(string userId, int top = 20)
         {
-            string sql = string.Format(@"
-                SELECT TOP ({0}) tb.MaThongBao, tb.MaYeuCau, tb.NoiDung, tb.DaDoc, tb.NgayTao,
-                       yc.TrangThai AS TrangThaiYeuCau, yc.MaLopMH
-                FROM dbo.ThongBao tb
-                LEFT JOIN dbo.YeuCauDayBu yc ON tb.MaYeuCau = yc.MaYeuCau
-                WHERE tb.MaNguoiNhan = @MaNguoiNhan
-                ORDER BY tb.DaDoc ASC, tb.NgayTao DESC;", top);
+            if (top < 0) throw new ArgumentOutOfRangeException("top");
 
-            return DbHelper.ExecuteQuery(sql, DbHelper.Param("@MaNguoiNhan", userId));
+            using (var db = new ClassSlotDbContext())
+            {
+                var rows = (from notification in db.ThongBaos.AsNoTracking()
+                            where notification.MaNguoiNhan == userId
+                            orderby notification.DaDoc, notification.NgayTao descending
+                            select new
+                            {
+                                notification.MaThongBao,
+                                notification.MaYeuCau,
+                                notification.NoiDung,
+                                notification.DaDoc,
+                                notification.NgayTao,
+                                TrangThaiYeuCau = notification.YeuCauDayBu == null ? null : notification.YeuCauDayBu.TrangThai,
+                                MaLopMH = notification.YeuCauDayBu == null ? null : notification.YeuCauDayBu.MaLopMH
+                            }).Take(top).ToList();
+
+                return DataTableHelper.ToDataTable(rows);
+            }
         }
 
         public static int GetUnreadCount(string userId)
         {
-            object val = DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM dbo.ThongBao WHERE MaNguoiNhan = @MaNguoiNhan AND DaDoc = 0;",
-                DbHelper.Param("@MaNguoiNhan", userId));
-            return val == null || val == DBNull.Value ? 0 : Convert.ToInt32(val);
+            using (var db = new ClassSlotDbContext())
+            {
+                return db.ThongBaos.Count(x => x.MaNguoiNhan == userId && !x.DaDoc);
+            }
         }
 
         public static void MarkAsRead(int notificationId, string userId)
         {
-            DbHelper.ExecuteNonQuery(
-                "UPDATE dbo.ThongBao SET DaDoc = 1 WHERE MaThongBao = @MaTB AND MaNguoiNhan = @MaND;",
-                DbHelper.Param("@MaTB", notificationId),
-                DbHelper.Param("@MaND", userId));
+            using (var db = new ClassSlotDbContext())
+            {
+                var notification = db.ThongBaos.SingleOrDefault(x =>
+                    x.MaThongBao == notificationId && x.MaNguoiNhan == userId);
+                if (notification == null) return;
+
+                notification.DaDoc = true;
+                db.SaveChanges();
+            }
         }
 
         public static void MarkAllAsRead(string userId)
         {
-            DbHelper.ExecuteNonQuery(
-                "UPDATE dbo.ThongBao SET DaDoc = 1 WHERE MaNguoiNhan = @MaND AND DaDoc = 0;",
-                DbHelper.Param("@MaND", userId));
+            using (var db = new ClassSlotDbContext())
+            {
+                var notifications = db.ThongBaos.Where(x => x.MaNguoiNhan == userId && !x.DaDoc).ToList();
+                foreach (ThongBao notification in notifications)
+                {
+                    notification.DaDoc = true;
+                }
+                if (notifications.Count > 0) db.SaveChanges();
+            }
         }
 
-        // Gửi thông báo cho 1 người dùng cụ thể trong transaction
-        public static void CreateNotification(SqlConnection conn, SqlTransaction tx, string recipientId, int? requestId, string content)
+        public static void CreateNotification(ClassSlotDbContext db, string recipientId, int? requestId, string content)
         {
-            const string sql = @"
-                INSERT INTO dbo.ThongBao (MaNguoiNhan, MaYeuCau, NoiDung, DaDoc)
-                VALUES (@MaNguoiNhan, @MaYeuCau, @NoiDung, 0);";
+            if (db == null) throw new ArgumentNullException("db");
 
-            DbHelper.ExecuteNonQuery(
-                conn, tx, sql,
-                DbHelper.Param("@MaNguoiNhan", recipientId),
-                DbHelper.Param("@MaYeuCau", requestId.HasValue ? (object)requestId.Value : null),
-                DbHelper.Param("@NoiDung", content));
+            db.ThongBaos.Add(new ThongBao
+            {
+                MaNguoiNhan = recipientId,
+                MaYeuCau = requestId,
+                NoiDung = content,
+                DaDoc = false,
+                NgayTao = DateTime.Now
+            });
         }
 
-        // Gửi thông báo hàng loạt cho tất cả sinh viên đã tham gia lớp môn học (DaThamGia) trong transaction
-        public static void NotifyEnrolledStudents(SqlConnection conn, SqlTransaction tx, string classId, int requestId, string content)
+        public static void NotifyEnrolledStudents(ClassSlotDbContext db, string classId, int requestId, string content)
         {
-            const string sql = @"
-                INSERT INTO dbo.ThongBao (MaNguoiNhan, MaYeuCau, NoiDung, DaDoc)
-                SELECT tv.MaSinhVien, @MaYeuCau, @NoiDung, 0
-                FROM dbo.ThanhVienLop tv
-                WHERE tv.MaLopMH = @MaLopMH AND tv.TrangThai = 'DaThamGia';";
+            if (db == null) throw new ArgumentNullException("db");
 
-            DbHelper.ExecuteNonQuery(
-                conn, tx, sql,
-                DbHelper.Param("@MaYeuCau", requestId),
-                DbHelper.Param("@NoiDung", content),
-                DbHelper.Param("@MaLopMH", classId));
+            var recipientIds = db.ThanhVienLops.AsNoTracking()
+                .Where(x => x.MaLopMH == classId && x.TrangThai == "DaThamGia")
+                .Select(x => x.MaSinhVien)
+                .ToList();
+
+            db.ThongBaos.AddRange(recipientIds.Select(recipientId => new ThongBao
+            {
+                MaNguoiNhan = recipientId,
+                MaYeuCau = requestId,
+                NoiDung = content,
+                DaDoc = false,
+                NgayTao = DateTime.Now
+            }));
         }
     }
 }

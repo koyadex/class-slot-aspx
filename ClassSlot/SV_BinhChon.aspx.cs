@@ -213,7 +213,14 @@ namespace ClassSlot
                 }
             }
 
-            _studentBll.SaveStudentVotes(CurrentRequestId, CurrentUserId, selectedIds);
+            string saveError;
+            if (!_studentBll.SaveStudentVotes(CurrentRequestId, CurrentUserId, selectedIds, out saveError))
+            {
+                ShowMessage(pnlMessage, lblMessage, saveError, false);
+                LoadPollPage();
+                return;
+            }
+
             ShowMessage(pnlMessage, lblMessage, "Đã lưu lựa chọn bình chọn của bạn!", true);
 
             // Cập nhật lại bảng thống kê ngay lập tức

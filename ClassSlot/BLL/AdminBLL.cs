@@ -1,7 +1,9 @@
 using System;
 using System.Data;
-using System.Data.SqlClient;
+using System.Data.Entity;
+using System.Linq;
 using ClassSlot.DAL;
+using ClassSlot.Models;
 
 namespace ClassSlot.BLL
 {
@@ -9,32 +11,56 @@ namespace ClassSlot.BLL
     {
         public static DataTable GetUsers(string roleFilter, string keyword)
         {
-            const string sql = @"
-                SELECT MaND, TenDangNhap, HoTen, Email, VaiTro, TrangThai, NgayTao
-                FROM dbo.NguoiDung
-                WHERE (@VaiTro = '' OR VaiTro = @VaiTro)
-                  AND (@Keyword = '' OR MaND LIKE @LikeKeyword OR TenDangNhap LIKE @LikeKeyword OR HoTen LIKE @LikeKeyword OR ISNULL(Email, '') LIKE @LikeKeyword)
-                ORDER BY CASE VaiTro WHEN 'Admin' THEN 1 WHEN 'GiangVien' THEN 2 ELSE 3 END, MaND ASC;";
-
             string role = (roleFilter ?? string.Empty).Trim();
-            string kw = (keyword ?? string.Empty).Trim();
+            string keywordValue = (keyword ?? string.Empty).Trim();
+            string pattern = "%" + keywordValue + "%";
 
-            return DbHelper.ExecuteQuery(
-                sql,
-                DbHelper.Param("@VaiTro", role),
-                DbHelper.Param("@Keyword", kw),
-                DbHelper.Param("@LikeKeyword", "%" + kw + "%"));
+            using (var db = new ClassSlotDbContext())
+            {
+                var rows = db.NguoiDungs.AsNoTracking()
+                    .Where(user => (role == string.Empty || user.VaiTro == role)
+                        && (keywordValue == string.Empty
+                            || DbFunctions.Like(user.MaND, pattern)
+                            || DbFunctions.Like(user.TenDangNhap, pattern)
+                            || DbFunctions.Like(user.HoTen, pattern)
+                            || DbFunctions.Like(user.Email ?? string.Empty, pattern)))
+                    .OrderBy(user => user.VaiTro == "Admin" ? 1 : user.VaiTro == "GiangVien" ? 2 : 3)
+                    .ThenBy(user => user.MaND)
+                    .Select(user => new
+                    {
+                        user.MaND,
+                        user.TenDangNhap,
+                        user.HoTen,
+                        user.Email,
+                        user.VaiTro,
+                        user.TrangThai,
+                        user.NgayTao
+                    })
+                    .ToList();
+
+                return DataTableHelper.ToDataTable(rows);
+            }
         }
 
         public static DataRow GetUserById(string userId)
         {
-            const string sql = @"
-                SELECT MaND, TenDangNhap, HoTen, Email, VaiTro, TrangThai, NgayTao
-                FROM dbo.NguoiDung
-                WHERE MaND = @MaND;";
-
-            DataTable dt = DbHelper.ExecuteQuery(sql, DbHelper.Param("@MaND", userId));
-            return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+            using (var db = new ClassSlotDbContext())
+            {
+                var row = db.NguoiDungs.AsNoTracking()
+                    .Where(user => user.MaND == userId)
+                    .Select(user => new
+                    {
+                        user.MaND,
+                        user.TenDangNhap,
+                        user.HoTen,
+                        user.Email,
+                        user.VaiTro,
+                        user.TrangThai,
+                        user.NgayTao
+                    })
+                    .FirstOrDefault();
+                return DataTableHelper.ToDataRow(row);
+            }
         }
 
         public static bool CreateUser(string userId, string username, string password, string fullName, string email, string role, out string errorMessage)
@@ -72,38 +98,45 @@ namespace ClassSlot.BLL
                 return false;
             }
 
-            int idExists = Convert.ToInt32(DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM dbo.NguoiDung WHERE MaND = @MaND;",
-                DbHelper.Param("@MaND", userId)));
-            if (idExists > 0)
+            using (var db = new ClassSlotDbContext())
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
-                errorMessage = string.Format("Mã người dùng '{0}' đã tồn tại.", userId);
-                return false;
+                try
+                {
+                    if (db.NguoiDungs.Any(user => user.MaND == userId))
+                    {
+                        errorMessage = string.Format("Mã người dùng '{0}' đã tồn tại.", userId);
+                        tx.Rollback();
+                        return false;
+                    }
+                    if (db.NguoiDungs.Any(user => user.TenDangNhap == username))
+                    {
+                        errorMessage = string.Format("Tên đăng nhập '{0}' đã tồn tại.", username);
+                        tx.Rollback();
+                        return false;
+                    }
+
+                    db.NguoiDungs.Add(new NguoiDung
+                    {
+                        MaND = userId,
+                        TenDangNhap = username,
+                        MatKhau = PasswordHelper.HashPassword(password),
+                        HoTen = fullName,
+                        Email = string.IsNullOrEmpty(email) ? null : email,
+                        VaiTro = role,
+                        TrangThai = true,
+                        NgayTao = DateTime.Now
+                    });
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
+                }
+                catch
+                {
+                    tx.Rollback();
+                    throw;
+                }
             }
-
-            int usernameExists = Convert.ToInt32(DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM dbo.NguoiDung WHERE TenDangNhap = @TenDangNhap;",
-                DbHelper.Param("@TenDangNhap", username)));
-            if (usernameExists > 0)
-            {
-                errorMessage = string.Format("Tên đăng nhập '{0}' đã tồn tại.", username);
-                return false;
-            }
-
-            const string sql = @"
-                INSERT INTO dbo.NguoiDung (MaND, TenDangNhap, MatKhau, HoTen, Email, VaiTro, TrangThai)
-                VALUES (@MaND, @TenDangNhap, @MatKhau, @HoTen, @Email, @VaiTro, 1);";
-
-            DbHelper.ExecuteNonQuery(
-                sql,
-                DbHelper.Param("@MaND", userId),
-                DbHelper.Param("@TenDangNhap", username),
-                DbHelper.Param("@MatKhau", PasswordHelper.HashPassword(password)),
-                DbHelper.Param("@HoTen", fullName),
-                DbHelper.Param("@Email", string.IsNullOrEmpty(email) ? null : email),
-                DbHelper.Param("@VaiTro", role));
-
-            return true;
         }
 
         public static bool UpdateUser(string userId, string username, string fullName, string email, string role, string currentAdminId, out string errorMessage)
@@ -120,8 +153,8 @@ namespace ClassSlot.BLL
                 errorMessage = "Không xác định được mã người dùng cần cập nhật.";
                 return false;
             }
-            if (string.Equals(userId, currentAdminId, StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(role, "Admin", StringComparison.Ordinal))
+            if (string.Equals(userId, currentAdminId, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(role, "Admin", StringComparison.Ordinal))
             {
                 errorMessage = "Không thể tự thay đổi vai trò của tài khoản Admin đang đăng nhập.";
                 return false;
@@ -142,39 +175,40 @@ namespace ClassSlot.BLL
                 return false;
             }
 
-            int usernameExists = Convert.ToInt32(DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM dbo.NguoiDung WHERE TenDangNhap = @TenDangNhap AND MaND <> @MaND;",
-                DbHelper.Param("@TenDangNhap", username),
-                DbHelper.Param("@MaND", userId)));
-            if (usernameExists > 0)
+            using (var db = new ClassSlotDbContext())
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
-                errorMessage = string.Format("Tên đăng nhập '{0}' đã được tài khoản khác sử dụng.", username);
-                return false;
+                try
+                {
+                    if (db.NguoiDungs.Any(existingUser => existingUser.TenDangNhap == username && existingUser.MaND != userId))
+                    {
+                        errorMessage = string.Format("Tên đăng nhập '{0}' đã được tài khoản khác sử dụng.", username);
+                        tx.Rollback();
+                        return false;
+                    }
+
+                    NguoiDung user = db.NguoiDungs.SingleOrDefault(item => item.MaND == userId);
+                    if (user == null)
+                    {
+                        errorMessage = "Không tìm thấy người dùng cần cập nhật.";
+                        tx.Rollback();
+                        return false;
+                    }
+
+                    user.TenDangNhap = username;
+                    user.HoTen = fullName;
+                    user.Email = string.IsNullOrEmpty(email) ? null : email;
+                    user.VaiTro = role;
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
+                }
+                catch
+                {
+                    tx.Rollback();
+                    throw;
+                }
             }
-
-            const string sql = @"
-                UPDATE dbo.NguoiDung
-                SET TenDangNhap = @TenDangNhap,
-                    HoTen = @HoTen,
-                    Email = @Email,
-                    VaiTro = @VaiTro
-                WHERE MaND = @MaND;";
-
-            int affected = DbHelper.ExecuteNonQuery(
-                sql,
-                DbHelper.Param("@TenDangNhap", username),
-                DbHelper.Param("@HoTen", fullName),
-                DbHelper.Param("@Email", string.IsNullOrEmpty(email) ? null : email),
-                DbHelper.Param("@VaiTro", role),
-                DbHelper.Param("@MaND", userId));
-
-            if (affected == 0)
-            {
-                errorMessage = "Không tìm thấy người dùng cần cập nhật.";
-                return false;
-            }
-
-            return true;
         }
 
         public static bool ToggleUserStatus(string userId, string currentAdminId, out string errorMessage)
@@ -186,19 +220,30 @@ namespace ClassSlot.BLL
                 return false;
             }
 
-            const string sql = @"
-                UPDATE dbo.NguoiDung
-                SET TrangThai = CASE WHEN TrangThai = 1 THEN 0 ELSE 1 END
-                WHERE MaND = @MaND;";
-
-            int affected = DbHelper.ExecuteNonQuery(sql, DbHelper.Param("@MaND", userId));
-            if (affected == 0)
+            using (var db = new ClassSlotDbContext())
+            using (var tx = db.Database.BeginTransaction())
             {
-                errorMessage = "Không tìm thấy tài khoản.";
-                return false;
-            }
+                try
+                {
+                    NguoiDung user = db.NguoiDungs.SingleOrDefault(item => item.MaND == userId);
+                    if (user == null)
+                    {
+                        errorMessage = "Không tìm thấy tài khoản.";
+                        tx.Rollback();
+                        return false;
+                    }
 
-            return true;
+                    user.TrangThai = !user.TrangThai;
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
+                }
+                catch
+                {
+                    tx.Rollback();
+                    throw;
+                }
+            }
         }
 
         public static bool ResetPassword(string userId, string newPassword, out string errorMessage)
@@ -215,19 +260,30 @@ namespace ClassSlot.BLL
                 return false;
             }
 
-            const string sql = "UPDATE dbo.NguoiDung SET MatKhau = @MatKhau WHERE MaND = @MaND;";
-            int affected = DbHelper.ExecuteNonQuery(
-                sql,
-                DbHelper.Param("@MatKhau", PasswordHelper.HashPassword(newPassword)),
-                DbHelper.Param("@MaND", userId));
-
-            if (affected == 0)
+            using (var db = new ClassSlotDbContext())
+            using (var tx = db.Database.BeginTransaction())
             {
-                errorMessage = "Không tìm thấy tài khoản.";
-                return false;
-            }
+                try
+                {
+                    NguoiDung user = db.NguoiDungs.SingleOrDefault(item => item.MaND == userId);
+                    if (user == null)
+                    {
+                        errorMessage = "Không tìm thấy tài khoản.";
+                        tx.Rollback();
+                        return false;
+                    }
 
-            return true;
+                    user.MatKhau = PasswordHelper.HashPassword(newPassword);
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
+                }
+                catch
+                {
+                    tx.Rollback();
+                    throw;
+                }
+            }
         }
 
         public static bool DeleteUserSafe(string userId, string currentAdminId, out string errorMessage)
@@ -239,307 +295,358 @@ namespace ClassSlot.BLL
                 return false;
             }
 
-            const string checkSql = @"
-                SELECT
-                    (SELECT COUNT(*) FROM dbo.LopMonHoc WHERE MaGiangVien = @MaND) +
-                    (SELECT COUNT(*) FROM dbo.ThanhVienLop WHERE MaSinhVien = @MaND) +
-                    (SELECT COUNT(*) FROM dbo.YeuCauDayBu WHERE MaNguoiDuyet = @MaND) +
-                    (SELECT COUNT(*) FROM dbo.BinhChon WHERE MaSinhVien = @MaND) +
-                    (SELECT COUNT(*) FROM dbo.ThongBao WHERE MaNguoiNhan = @MaND);";
-
-            int refCount = Convert.ToInt32(DbHelper.ExecuteScalar(checkSql, DbHelper.Param("@MaND", userId)));
-            if (refCount > 0)
+            using (var db = new ClassSlotDbContext())
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
-                errorMessage = "Tài khoản đã phát sinh dữ liệu liên quan trong hệ thống. Vui lòng dùng chức năng Khóa tài khoản thay cho xóa.";
-                return false;
+                try
+                {
+                    int referenceCount = db.LopMonHocs.Count(x => x.MaGiangVien == userId)
+                        + db.ThanhVienLops.Count(x => x.MaSinhVien == userId)
+                        + db.YeuCauDayBus.Count(x => x.MaNguoiDuyet == userId)
+                        + db.BinhChons.Count(x => x.MaSinhVien == userId)
+                        + db.ThongBaos.Count(x => x.MaNguoiNhan == userId);
+                    if (referenceCount > 0)
+                    {
+                        errorMessage = "Tài khoản đã phát sinh dữ liệu liên quan trong hệ thống. Vui lòng dùng chức năng Khóa tài khoản thay cho xóa.";
+                        tx.Rollback();
+                        return false;
+                    }
+
+                    NguoiDung user = db.NguoiDungs.SingleOrDefault(item => item.MaND == userId);
+                    if (user == null)
+                    {
+                        errorMessage = "Không tìm thấy tài khoản cần xóa.";
+                        tx.Rollback();
+                        return false;
+                    }
+
+                    db.NguoiDungs.Remove(user);
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
+                }
+                catch
+                {
+                    tx.Rollback();
+                    throw;
+                }
             }
-
-            int affected = DbHelper.ExecuteNonQuery(
-                "DELETE FROM dbo.NguoiDung WHERE MaND = @MaND;",
-                DbHelper.Param("@MaND", userId));
-
-            if (affected == 0)
-            {
-                errorMessage = "Không tìm thấy tài khoản cần xóa.";
-                return false;
-            }
-
-            return true;
         }
 
         public static DataTable GetRequestsByStatus(string statusFilter)
         {
-            const string sql = @"
-                SELECT yc.MaYeuCau, yc.MaLopMH, lmh.TenMonHoc, lmh.HocKy, lmh.NamHoc,
-                       lmh.MaGiangVien, gv.HoTen AS TenGiangVien,
-                       yc.TieuDe, yc.LyDoNghi, yc.PhongHoc, yc.TrangThai, yc.LyDoTuChoi,
-                       yc.MaNguoiDuyet, nd.HoTen AS TenNguoiDuyet,
-                       yc.NgayTao, yc.NgayDuyet, yc.NgayChot,
-                       (SELECT COUNT(*) FROM dbo.KhungGioDeXuat kg WHERE kg.MaYeuCau = yc.MaYeuCau) AS SoKhungGio
-                FROM dbo.YeuCauDayBu yc
-                INNER JOIN dbo.LopMonHoc lmh ON yc.MaLopMH = lmh.MaLopMH
-                INNER JOIN dbo.NguoiDung gv ON lmh.MaGiangVien = gv.MaND
-                LEFT JOIN dbo.NguoiDung nd ON yc.MaNguoiDuyet = nd.MaND
-                WHERE (@TrangThai = '' OR yc.TrangThai = @TrangThai)
-                ORDER BY CASE yc.TrangThai WHEN 'ChoDuyet' THEN 1 WHEN 'DangMo' THEN 2 WHEN 'DaChot' THEN 3 WHEN 'TuChoi' THEN 4 ELSE 5 END,
-                         yc.NgayTao DESC;";
+            string status = (statusFilter ?? string.Empty).Trim();
+            using (var db = new ClassSlotDbContext())
+            {
+                var rows = (from request in db.YeuCauDayBus.AsNoTracking()
+                            join classItem in db.LopMonHocs.AsNoTracking() on request.MaLopMH equals classItem.MaLopMH
+                            join lecturer in db.NguoiDungs.AsNoTracking() on classItem.MaGiangVien equals lecturer.MaND
+                            join approverItem in db.NguoiDungs.AsNoTracking() on request.MaNguoiDuyet equals approverItem.MaND into approvers
+                            from approver in approvers.DefaultIfEmpty()
+                            where status == string.Empty || request.TrangThai == status
+                            orderby (request.TrangThai == "ChoDuyet" ? 1 : request.TrangThai == "DangMo" ? 2
+                                : request.TrangThai == "DaChot" ? 3 : request.TrangThai == "TuChoi" ? 4 : 5),
+                                request.NgayTao descending
+                            select new
+                            {
+                                request.MaYeuCau,
+                                request.MaLopMH,
+                                classItem.TenMonHoc,
+                                classItem.HocKy,
+                                classItem.NamHoc,
+                                classItem.MaGiangVien,
+                                TenGiangVien = lecturer.HoTen,
+                                request.TieuDe,
+                                request.LyDoNghi,
+                                request.PhongHoc,
+                                request.TrangThai,
+                                request.LyDoTuChoi,
+                                request.MaNguoiDuyet,
+                                TenNguoiDuyet = approver == null ? null : approver.HoTen,
+                                request.NgayTao,
+                                request.NgayDuyet,
+                                request.NgayChot,
+                                SoKhungGio = request.KhungGios.Count()
+                            }).ToList();
 
-            return DbHelper.ExecuteQuery(sql, DbHelper.Param("@TrangThai", (statusFilter ?? string.Empty).Trim()));
+                return DataTableHelper.ToDataTable(rows);
+            }
         }
 
         public static DataRow GetRequestDetail(int requestId)
         {
-            const string sql = @"
-                SELECT yc.MaYeuCau, yc.MaLopMH, lmh.TenMonHoc, lmh.HocKy, lmh.NamHoc,
-                       lmh.MaGiangVien, gv.HoTen AS TenGiangVien,
-                       yc.TieuDe, yc.LyDoNghi, yc.PhongHoc, yc.TrangThai, yc.LyDoTuChoi,
-                       yc.MaNguoiDuyet, nd.HoTen AS TenNguoiDuyet,
-                       yc.NgayTao, yc.NgayDuyet, yc.NgayChot
-                FROM dbo.YeuCauDayBu yc
-                INNER JOIN dbo.LopMonHoc lmh ON yc.MaLopMH = lmh.MaLopMH
-                INNER JOIN dbo.NguoiDung gv ON lmh.MaGiangVien = gv.MaND
-                LEFT JOIN dbo.NguoiDung nd ON yc.MaNguoiDuyet = nd.MaND
-                WHERE yc.MaYeuCau = @MaYeuCau;";
-
-            DataTable dt = DbHelper.ExecuteQuery(sql, DbHelper.Param("@MaYeuCau", requestId));
-            return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+            using (var db = new ClassSlotDbContext())
+            {
+                var row = (from request in db.YeuCauDayBus.AsNoTracking()
+                           join classItem in db.LopMonHocs.AsNoTracking() on request.MaLopMH equals classItem.MaLopMH
+                           join lecturer in db.NguoiDungs.AsNoTracking() on classItem.MaGiangVien equals lecturer.MaND
+                           join approverItem in db.NguoiDungs.AsNoTracking() on request.MaNguoiDuyet equals approverItem.MaND into approvers
+                           from approver in approvers.DefaultIfEmpty()
+                           where request.MaYeuCau == requestId
+                           select new
+                           {
+                               request.MaYeuCau,
+                               request.MaLopMH,
+                               classItem.TenMonHoc,
+                               classItem.HocKy,
+                               classItem.NamHoc,
+                               classItem.MaGiangVien,
+                               TenGiangVien = lecturer.HoTen,
+                               request.TieuDe,
+                               request.LyDoNghi,
+                               request.PhongHoc,
+                               request.TrangThai,
+                               request.LyDoTuChoi,
+                               request.MaNguoiDuyet,
+                               TenNguoiDuyet = approver == null ? null : approver.HoTen,
+                               request.NgayTao,
+                               request.NgayDuyet,
+                               request.NgayChot
+                           }).FirstOrDefault();
+                return DataTableHelper.ToDataRow(row);
+            }
         }
 
         public static DataTable GetRequestSlots(int requestId)
         {
-            const string sql = @"
-                SELECT MaKhungGio, MaYeuCau, NgayHoc, TietBatDau, TietKetThuc, LaKhungGioChot
-                FROM dbo.KhungGioDeXuat
-                WHERE MaYeuCau = @MaYeuCau
-                ORDER BY NgayHoc ASC, TietBatDau ASC;";
-
-            return DbHelper.ExecuteQuery(sql, DbHelper.Param("@MaYeuCau", requestId));
+            using (var db = new ClassSlotDbContext())
+            {
+                var rows = db.KhungGioDeXuats.AsNoTracking()
+                    .Where(slot => slot.MaYeuCau == requestId)
+                    .OrderBy(slot => slot.NgayHoc)
+                    .ThenBy(slot => slot.TietBatDau)
+                    .Select(slot => new
+                    {
+                        slot.MaKhungGio,
+                        slot.MaYeuCau,
+                        slot.NgayHoc,
+                        slot.TietBatDau,
+                        slot.TietKetThuc,
+                        slot.LaKhungGioChot
+                    })
+                    .ToList();
+                return DataTableHelper.ToDataTable(rows);
+            }
         }
 
         public static bool ApproveRequestWithRoom(int requestId, string room, string adminId, out string errorMessage)
         {
             errorMessage = string.Empty;
             room = (room ?? string.Empty).Trim();
-
             if (string.IsNullOrEmpty(room) || room.Length > 100)
             {
                 errorMessage = "Vui lòng nhập phòng học hợp lệ (tối đa 100 ký tự).";
                 return false;
             }
 
-            DataRow req = GetRequestDetail(requestId);
-            if (req == null)
+            using (var db = new ClassSlotDbContext())
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
-                errorMessage = "Không tìm thấy yêu cầu dạy bù.";
-                return false;
-            }
-            if (!string.Equals(Convert.ToString(req["TrangThai"]), "ChoDuyet", StringComparison.Ordinal))
-            {
-                errorMessage = "Chỉ có thể duyệt các yêu cầu đang ở trạng thái Chờ duyệt.";
-                return false;
-            }
-
-            string classId = Convert.ToString(req["MaLopMH"]);
-            string subjectName = Convert.ToString(req["TenMonHoc"]);
-            string lecturerId = Convert.ToString(req["MaGiangVien"]);
-
-            bool updated = false;
-            DbHelper.ExecuteInTransaction(delegate(SqlConnection conn, SqlTransaction tx)
-            {
-                const string updateSql = @"
-                    UPDATE dbo.YeuCauDayBu
-                    SET TrangThai = 'DangMo',
-                        PhongHoc = @PhongHoc,
-                        LyDoTuChoi = NULL,
-                        MaNguoiDuyet = @MaNguoiDuyet,
-                        NgayDuyet = GETDATE()
-                    WHERE MaYeuCau = @MaYeuCau AND TrangThai = 'ChoDuyet';";
-
-                int rows = DbHelper.ExecuteNonQuery(
-                    conn, tx, updateSql,
-                    DbHelper.Param("@PhongHoc", room),
-                    DbHelper.Param("@MaNguoiDuyet", adminId),
-                    DbHelper.Param("@MaYeuCau", requestId));
-
-                if (rows == 0)
+                try
                 {
-                    return;
+                    YeuCauDayBu request = db.YeuCauDayBus.SingleOrDefault(x => x.MaYeuCau == requestId);
+                    if (request == null)
+                    {
+                        errorMessage = "Không tìm thấy yêu cầu dạy bù.";
+                        tx.Rollback();
+                        return false;
+                    }
+                    if (request.TrangThai != "ChoDuyet")
+                    {
+                        errorMessage = "Chỉ có thể duyệt các yêu cầu đang ở trạng thái Chờ duyệt.";
+                        tx.Rollback();
+                        return false;
+                    }
+
+                    LopMonHoc classItem = db.LopMonHocs.Single(x => x.MaLopMH == request.MaLopMH);
+                    string lecturerId = classItem.MaGiangVien;
+                    string studentMessage = string.Format(
+                        "Lớp {0} ({1}) vừa mở bảng chọn lịch học bù. Phòng dự kiến: {2}.",
+                        classItem.TenMonHoc, classItem.MaLopMH, room);
+                    string lecturerMessage = string.Format(
+                        "Yêu cầu dạy bù lớp {0} ({1}) đã được duyệt. Phòng học: {2}. Bảng bình chọn đang mở.",
+                        classItem.TenMonHoc, classItem.MaLopMH, room);
+
+                    request.TrangThai = "DangMo";
+                    request.PhongHoc = room;
+                    request.LyDoTuChoi = null;
+                    request.MaNguoiDuyet = adminId;
+                    request.NgayDuyet = DateTime.Now;
+                    NotificationBLL.CreateNotification(db, lecturerId, requestId, lecturerMessage);
+                    NotificationBLL.NotifyEnrolledStudents(db, classItem.MaLopMH, requestId, studentMessage);
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
                 }
-
-                updated = true;
-
-                string lecturerMsg = string.Format(
-                    "Yêu cầu dạy bù lớp {0} ({1}) đã được duyệt. Phòng học: {2}. Bảng bình chọn đang mở.",
-                    subjectName, classId, room);
-                NotificationBLL.CreateNotification(conn, tx, lecturerId, requestId, lecturerMsg);
-
-                string studentMsg = string.Format(
-                    "Lớp {0} ({1}) vừa mở bảng chọn lịch học bù. Phòng dự kiến: {2}.",
-                    subjectName, classId, room);
-                NotificationBLL.NotifyEnrolledStudents(conn, tx, classId, requestId, studentMsg);
-            });
-
-            if (!updated)
-            {
-                errorMessage = "Yêu cầu đã được xử lý trước đó.";
-                return false;
+                catch
+                {
+                    tx.Rollback();
+                    throw;
+                }
             }
-
-            return true;
         }
 
         public static bool RejectRequest(int requestId, string reason, string adminId, out string errorMessage)
         {
             errorMessage = string.Empty;
             reason = (reason ?? string.Empty).Trim();
-
             if (string.IsNullOrEmpty(reason) || reason.Length > 500)
             {
                 errorMessage = "Vui lòng nhập lý do từ chối (tối đa 500 ký tự).";
                 return false;
             }
 
-            DataRow req = GetRequestDetail(requestId);
-            if (req == null)
+            using (var db = new ClassSlotDbContext())
+            using (var tx = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
-                errorMessage = "Không tìm thấy yêu cầu dạy bù.";
-                return false;
-            }
-            if (!string.Equals(Convert.ToString(req["TrangThai"]), "ChoDuyet", StringComparison.Ordinal))
-            {
-                errorMessage = "Chỉ có thể từ chối các yêu cầu đang ở trạng thái Chờ duyệt.";
-                return false;
-            }
-
-            string classId = Convert.ToString(req["MaLopMH"]);
-            string subjectName = Convert.ToString(req["TenMonHoc"]);
-            string lecturerId = Convert.ToString(req["MaGiangVien"]);
-
-            bool updated = false;
-            DbHelper.ExecuteInTransaction(delegate(SqlConnection conn, SqlTransaction tx)
-            {
-                const string updateSql = @"
-                    UPDATE dbo.YeuCauDayBu
-                    SET TrangThai = 'TuChoi',
-                        LyDoTuChoi = @LyDoTuChoi,
-                        MaNguoiDuyet = @MaNguoiDuyet,
-                        NgayDuyet = GETDATE()
-                    WHERE MaYeuCau = @MaYeuCau AND TrangThai = 'ChoDuyet';";
-
-                int rows = DbHelper.ExecuteNonQuery(
-                    conn, tx, updateSql,
-                    DbHelper.Param("@LyDoTuChoi", reason),
-                    DbHelper.Param("@MaNguoiDuyet", adminId),
-                    DbHelper.Param("@MaYeuCau", requestId));
-
-                if (rows == 0)
+                try
                 {
-                    return;
+                    YeuCauDayBu request = db.YeuCauDayBus.SingleOrDefault(x => x.MaYeuCau == requestId);
+                    if (request == null)
+                    {
+                        errorMessage = "Không tìm thấy yêu cầu dạy bù.";
+                        tx.Rollback();
+                        return false;
+                    }
+                    if (request.TrangThai != "ChoDuyet")
+                    {
+                        errorMessage = "Chỉ có thể từ chối các yêu cầu đang ở trạng thái Chờ duyệt.";
+                        tx.Rollback();
+                        return false;
+                    }
+
+                    LopMonHoc classItem = db.LopMonHocs.Single(x => x.MaLopMH == request.MaLopMH);
+                    string lecturerMessage = string.Format(
+                        "Yêu cầu dạy bù lớp {0} ({1}) bị từ chối. Lý do: {2}",
+                        classItem.TenMonHoc, classItem.MaLopMH, reason);
+                    request.TrangThai = "TuChoi";
+                    request.LyDoTuChoi = reason;
+                    request.MaNguoiDuyet = adminId;
+                    request.NgayDuyet = DateTime.Now;
+                    NotificationBLL.CreateNotification(db, classItem.MaGiangVien, requestId, lecturerMessage);
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
                 }
-
-                updated = true;
-
-                string lecturerMsg = string.Format(
-                    "Yêu cầu dạy bù lớp {0} ({1}) bị từ chối. Lý do: {2}",
-                    subjectName, classId, reason);
-                NotificationBLL.CreateNotification(conn, tx, lecturerId, requestId, lecturerMsg);
-            });
-
-            if (!updated)
-            {
-                errorMessage = "Yêu cầu đã được xử lý trước đó.";
-                return false;
+                catch
+                {
+                    tx.Rollback();
+                    throw;
+                }
             }
-
-            return true;
         }
 
         public static DataTable GetAcademicYears()
         {
-            const string sql = "SELECT DISTINCT NamHoc FROM dbo.LopMonHoc ORDER BY NamHoc DESC;";
-            return DbHelper.ExecuteQuery(sql);
+            using (var db = new ClassSlotDbContext())
+            {
+                var rows = db.LopMonHocs.AsNoTracking()
+                    .Select(classItem => classItem.NamHoc)
+                    .Distinct()
+                    .OrderByDescending(year => year)
+                    .Select(year => new { NamHoc = year })
+                    .ToList();
+                return DataTableHelper.ToDataTable(rows);
+            }
         }
 
         public static DataRow GetStatusSummary(int? semester, string academicYear)
         {
-            const string sql = @"
-                SELECT
-                    COUNT(yc.MaYeuCau) AS TongDot,
-                    SUM(CASE WHEN yc.TrangThai = 'ChoDuyet' THEN 1 ELSE 0 END) AS SoChoDuyet,
-                    SUM(CASE WHEN yc.TrangThai = 'DangMo' THEN 1 ELSE 0 END) AS SoDangMo,
-                    SUM(CASE WHEN yc.TrangThai = 'DaChot' THEN 1 ELSE 0 END) AS SoDaChot,
-                    SUM(CASE WHEN yc.TrangThai = 'TuChoi' THEN 1 ELSE 0 END) AS SoTuChoi,
-                    SUM(CASE WHEN yc.TrangThai = 'DaHuy' THEN 1 ELSE 0 END) AS SoDaHuy
-                FROM dbo.YeuCauDayBu yc
-                INNER JOIN dbo.LopMonHoc lmh ON yc.MaLopMH = lmh.MaLopMH
-                WHERE (@HocKy IS NULL OR lmh.HocKy = @HocKy)
-                  AND (@NamHoc = '' OR lmh.NamHoc = @NamHoc);";
+            string year = (academicYear ?? string.Empty).Trim();
+            using (var db = new ClassSlotDbContext())
+            {
+                var requests = from request in db.YeuCauDayBus.AsNoTracking()
+                               join classItem in db.LopMonHocs.AsNoTracking() on request.MaLopMH equals classItem.MaLopMH
+                               where (!semester.HasValue || classItem.HocKy == semester.Value)
+                                     && (year == string.Empty || classItem.NamHoc == year)
+                               select request;
+                var summary = requests.GroupBy(item => 1).Select(group => new
+                {
+                    TongDot = group.Count(),
+                    SoChoDuyet = group.Count(item => item.TrangThai == "ChoDuyet"),
+                    SoDangMo = group.Count(item => item.TrangThai == "DangMo"),
+                    SoDaChot = group.Count(item => item.TrangThai == "DaChot"),
+                    SoTuChoi = group.Count(item => item.TrangThai == "TuChoi"),
+                    SoDaHuy = group.Count(item => item.TrangThai == "DaHuy")
+                }).FirstOrDefault();
 
-            DataTable dt = DbHelper.ExecuteQuery(
-                sql,
-                DbHelper.Param("@HocKy", semester.HasValue ? (object)semester.Value : null),
-                DbHelper.Param("@NamHoc", (academicYear ?? string.Empty).Trim()));
-
-            return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+                if (summary == null)
+                {
+                    return DataTableHelper.ToDataRow(new
+                    {
+                        TongDot = 0,
+                        SoChoDuyet = 0,
+                        SoDangMo = 0,
+                        SoDaChot = 0,
+                        SoTuChoi = 0,
+                        SoDaHuy = 0
+                    });
+                }
+                return DataTableHelper.ToDataRow(summary);
+            }
         }
 
         public static DataTable GetStatsByLecturer(int? semester, string academicYear)
         {
-            const string sql = @"
-                SELECT nd.MaND AS MaGiangVien,
-                       nd.HoTen AS TenGiangVien,
-                       COUNT(DISTINCT lmh.MaLopMH) AS SoLopPhuTrach,
-                       COUNT(yc.MaYeuCau) AS TongDot,
-                       SUM(CASE WHEN yc.TrangThai = 'ChoDuyet' THEN 1 ELSE 0 END) AS SoChoDuyet,
-                       SUM(CASE WHEN yc.TrangThai = 'DangMo' THEN 1 ELSE 0 END) AS SoDangMo,
-                       SUM(CASE WHEN yc.TrangThai = 'DaChot' THEN 1 ELSE 0 END) AS SoDaChot,
-                       SUM(CASE WHEN yc.TrangThai = 'TuChoi' THEN 1 ELSE 0 END) AS SoTuChoi,
-                       SUM(CASE WHEN yc.TrangThai = 'DaHuy' THEN 1 ELSE 0 END) AS SoDaHuy
-                FROM dbo.NguoiDung nd
-                LEFT JOIN dbo.LopMonHoc lmh ON nd.MaND = lmh.MaGiangVien
-                    AND (@HocKy IS NULL OR lmh.HocKy = @HocKy)
-                    AND (@NamHoc = '' OR lmh.NamHoc = @NamHoc)
-                LEFT JOIN dbo.YeuCauDayBu yc ON lmh.MaLopMH = yc.MaLopMH
-                WHERE nd.VaiTro = 'GiangVien'
-                GROUP BY nd.MaND, nd.HoTen
-                ORDER BY TongDot DESC, nd.MaND ASC;";
-
-            return DbHelper.ExecuteQuery(
-                sql,
-                DbHelper.Param("@HocKy", semester.HasValue ? (object)semester.Value : null),
-                DbHelper.Param("@NamHoc", (academicYear ?? string.Empty).Trim()));
+            string year = (academicYear ?? string.Empty).Trim();
+            using (var db = new ClassSlotDbContext())
+            {
+                var rows = (from lecturer in db.NguoiDungs.AsNoTracking()
+                            where lecturer.VaiTro == "GiangVien"
+                            let classes = db.LopMonHocs.Where(classItem => classItem.MaGiangVien == lecturer.MaND
+                                && (!semester.HasValue || classItem.HocKy == semester.Value)
+                                && (year == string.Empty || classItem.NamHoc == year))
+                            let requests = db.YeuCauDayBus.Where(request => classes.Any(classItem => classItem.MaLopMH == request.MaLopMH))
+                            orderby requests.Count() descending, lecturer.MaND ascending
+                            select new
+                            {
+                                MaGiangVien = lecturer.MaND,
+                                TenGiangVien = lecturer.HoTen,
+                                SoLopPhuTrach = classes.Count(),
+                                TongDot = requests.Count(),
+                                SoChoDuyet = requests.Count(item => item.TrangThai == "ChoDuyet"),
+                                SoDangMo = requests.Count(item => item.TrangThai == "DangMo"),
+                                SoDaChot = requests.Count(item => item.TrangThai == "DaChot"),
+                                SoTuChoi = requests.Count(item => item.TrangThai == "TuChoi"),
+                                SoDaHuy = requests.Count(item => item.TrangThai == "DaHuy")
+                            }).ToList();
+                return DataTableHelper.ToDataTable(rows);
+            }
         }
 
         public static DataTable GetStatsBySemester(int? semester, string academicYear)
         {
-            const string sql = @"
-                SELECT lmh.NamHoc,
-                       lmh.HocKy,
-                       COUNT(DISTINCT lmh.MaLopMH) AS SoLopMonHoc,
-                       COUNT(yc.MaYeuCau) AS TongDot,
-                       SUM(CASE WHEN yc.TrangThai = 'ChoDuyet' THEN 1 ELSE 0 END) AS SoChoDuyet,
-                       SUM(CASE WHEN yc.TrangThai = 'DangMo' THEN 1 ELSE 0 END) AS SoDangMo,
-                       SUM(CASE WHEN yc.TrangThai = 'DaChot' THEN 1 ELSE 0 END) AS SoDaChot,
-                       SUM(CASE WHEN yc.TrangThai = 'TuChoi' THEN 1 ELSE 0 END) AS SoTuChoi,
-                       SUM(CASE WHEN yc.TrangThai = 'DaHuy' THEN 1 ELSE 0 END) AS SoDaHuy
-                FROM dbo.LopMonHoc lmh
-                LEFT JOIN dbo.YeuCauDayBu yc ON lmh.MaLopMH = yc.MaLopMH
-                WHERE (@HocKy IS NULL OR lmh.HocKy = @HocKy)
-                  AND (@NamHoc = '' OR lmh.NamHoc = @NamHoc)
-                GROUP BY lmh.NamHoc, lmh.HocKy
-                ORDER BY lmh.NamHoc DESC, lmh.HocKy DESC;";
-
-            return DbHelper.ExecuteQuery(
-                sql,
-                DbHelper.Param("@HocKy", semester.HasValue ? (object)semester.Value : null),
-                DbHelper.Param("@NamHoc", (academicYear ?? string.Empty).Trim()));
+            string year = (academicYear ?? string.Empty).Trim();
+            using (var db = new ClassSlotDbContext())
+            {
+                var rows = (from classItem in db.LopMonHocs.AsNoTracking()
+                            where (!semester.HasValue || classItem.HocKy == semester.Value)
+                                  && (year == string.Empty || classItem.NamHoc == year)
+                            join requestItem in db.YeuCauDayBus.AsNoTracking() on classItem.MaLopMH equals requestItem.MaLopMH into requests
+                            from request in requests.DefaultIfEmpty()
+                            group new { classItem, request } by new { classItem.NamHoc, classItem.HocKy } into groupRows
+                            orderby groupRows.Key.NamHoc descending, groupRows.Key.HocKy descending
+                            select new
+                            {
+                                groupRows.Key.NamHoc,
+                                groupRows.Key.HocKy,
+                                SoLopMonHoc = groupRows.Select(item => item.classItem.MaLopMH).Distinct().Count(),
+                                TongDot = groupRows.Count(item => item.request != null),
+                                SoChoDuyet = groupRows.Count(item => item.request != null && item.request.TrangThai == "ChoDuyet"),
+                                SoDangMo = groupRows.Count(item => item.request != null && item.request.TrangThai == "DangMo"),
+                                SoDaChot = groupRows.Count(item => item.request != null && item.request.TrangThai == "DaChot"),
+                                SoTuChoi = groupRows.Count(item => item.request != null && item.request.TrangThai == "TuChoi"),
+                                SoDaHuy = groupRows.Count(item => item.request != null && item.request.TrangThai == "DaHuy")
+                            }).ToList();
+                return DataTableHelper.ToDataTable(rows);
+            }
         }
 
         private static bool IsValidRole(string role)
         {
-            return string.Equals(role, "Admin", StringComparison.Ordinal) ||
-                   string.Equals(role, "GiangVien", StringComparison.Ordinal) ||
-                   string.Equals(role, "SinhVien", StringComparison.Ordinal);
+            return string.Equals(role, "Admin", StringComparison.Ordinal)
+                || string.Equals(role, "GiangVien", StringComparison.Ordinal)
+                || string.Equals(role, "SinhVien", StringComparison.Ordinal);
         }
     }
 }
