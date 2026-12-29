@@ -32,7 +32,7 @@
                 <label for="txtUsername" class="form-label small fw-semibold">Tên đăng nhập</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
-                    <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" placeholder="Ví dụ: admin, gv_khoa, sv01" autofocus="autofocus" />
+                    <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" placeholder="Nhập tên đăng nhập" autofocus="autofocus" />
                 </div>
             </div>
 
@@ -44,13 +44,8 @@
                 </div>
             </div>
 
-            <div class="d-grid mb-3">
+            <div class="d-grid">
                 <asp:Button ID="btnLogin" runat="server" Text="Đăng nhập" CssClass="btn btn-primary btn-lg fw-semibold py-2" OnClick="btnLogin_Click" />
-            </div>
-
-            <div class="bg-light border rounded-3 p-3 text-muted small">
-                <div class="fw-semibold text-dark mb-1"><i class="bi bi-info-circle text-primary me-1"></i>Tài khoản demo (mật khẩu: <code>123456</code>)</div>
-                <div>Admin: <code>admin</code> &bull; Giảng viên: <code>gv_khoa</code> &bull; Sinh viên: <code>sv01</code></div>
             </div>
         </div>
     </form>

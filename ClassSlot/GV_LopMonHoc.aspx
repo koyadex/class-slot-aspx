@@ -137,7 +137,7 @@
                         <div class="row g-2 align-items-end">
                             <div class="col-md-8">
                                 <label for="txtInviteKeyword" class="form-label small fw-semibold">Nhập Mã sinh viên hoặc Tên đăng nhập</label>
-                                <asp:TextBox ID="txtInviteKeyword" runat="server" CssClass="form-control" placeholder="Ví dụ: 0024410006 hoặc sv01" />
+                                <asp:TextBox ID="txtInviteKeyword" runat="server" CssClass="form-control" placeholder="Nhập MSSV hoặc tên đăng nhập" />
                             </div>
                             <div class="col-md-4 d-grid">
                                 <asp:Button ID="btnInviteStudent" runat="server" Text="+ Mời vào lớp" CssClass="btn btn-success fw-semibold" OnClick="btnInviteStudent_Click" />
